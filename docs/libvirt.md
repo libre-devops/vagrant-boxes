@@ -24,7 +24,7 @@ end
 
 libvirt makes the file when the VM first starts. `vagrant destroy` leaves it behind, so delete it yourself.
 
-A VM that stops at `Booting from Hard Disk...`, or that Vagrant waits for until it times out, has started without UEFI firmware.
+If Vagrant waits for the machine's address until it gives up, look at the VM's console: `Booting from Hard Disk...` means it started without UEFI firmware.
 
 ## Testing a box
 
