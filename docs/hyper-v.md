@@ -20,7 +20,7 @@ The boxes use the **Default Switch**, which every Windows 10 and 11 host has. It
 config.vm.network "public_network", bridge: "My switch"
 ```
 
-VMs on the Default Switch can find each other by name, as `<hostname>.mshome.net`.
+`vagrant ssh-config` prints a VM's address. Do not write it into a config file, because it changes.
 
 ## Reaching a VM from WSL
 
