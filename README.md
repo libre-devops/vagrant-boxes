@@ -129,7 +129,7 @@ Each Linux box has podman, set up for the `vagrant` user, and room for the image
 - **Synced folders use rsync.** The hardened image blocks the kernel modules that SMB and NFS folders need. `/vagrant` is off by default. Turn it on with `config.vm.synced_folder ".", "/vagrant", type: "rsync"`.
 - **The firewall lets SSH in and nothing else.** Open a port in your provisioner, as the ansible example does.
 - **Hyper-V ignores Vagrant's network settings.** An address comes from the switch: see [`docs/hyper-v.md`](./docs/hyper-v.md).
-- **The first boot makes a database of the VM's files** (AIDE, a CIS control), which uses a processor for a few minutes.
+- **The first boot makes a database of the VM's files** (AIDE, a CIS control), which uses a processor for a few minutes. A restart in that time can take a minute longer, because AIDE does not stop until it is done.
 
 ## Recipes
 
