@@ -1,0 +1,89 @@
+# Libre DevOps Vagrant boxes. Run `just` to list the recipes.
+#
+# CI runs these same recipes, so a local run shows what CI will do. You need uv
+# (https://docs.astral.sh/uv/), just and git; `just setup` installs the rest with Ansible.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+boxes := "uv run --quiet --no-sync scripts/boxes.py"
+
+# packer-images at the pinned commit, with the Packer it pins.
+golden := justfile_directory() / ".cache/packer-images"
+export PATH := justfile_directory() / ".venv/bin:" + golden / ".tools/bin:" + env_var("PATH")
+
+# List the recipes.
+default:
+    @just --list
+
+# List the boxes.
+boxes:
+    @{{ boxes }} list
+
+# Install the Python tools and Ansible collections, and check packer-images out at the pinned commit.
+deps:
+    uv sync --locked --quiet
+    scripts/retry.sh 5 20 uv run --no-sync ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+    {{ boxes }} source
+
+# Prepare this machine to build boxes, with Ansible: QEMU, UEFI firmware, KVM access and the pinned Packer. Asks for your sudo password if it needs one: just setup
+setup *args: deps
+    ANSIBLE_CONFIG=ansible.cfg uv run --no-sync ansible-playbook ansible/setup.yml {{ if args == "" { if env_var_or_default("CI", "") == "" { "--ask-become-pass" } else { "" } } else { args } }}
+
+# Lint YAML, playbooks, shell scripts, Python, Packer formatting and workflows.
+lint: deps
+    uv run --no-sync yamllint .
+    uv run --no-sync ansible-lint
+    shellcheck -S warning scripts/*.sh
+    uv run --no-sync ruff check scripts tests
+    uv run --no-sync ruff format --check scripts tests
+    packer fmt -check -diff packer
+    uv run --no-sync zizmor --offline .github/workflows
+
+# Lint the PowerShell with PSScriptAnalyzer, in the Libre DevOps powershell container image. Needs podman or docker.
+lint-powershell:
+    scripts/lint-powershell.sh
+
+# Unit test the tooling (scripts/boxes.py): no network and no VM.
+unit:
+    uv run --no-sync pytest -q tests/unit
+
+# Check every box definition, pin, README row and changelog entry, then `packer validate`.
+validate: deps
+    {{ boxes }} validate
+    scripts/validate.sh
+
+# Build a box: just build almalinux-9. A Windows box builds on this machine's Hyper-V, from WSL: WINDOWS_ISO='C:\path\Win11.iso' just build windows-11
+build box: deps
+    if [[ $({{ boxes }} get '{{ box }}' family) == windows ]]; then scripts/build-windows.sh '{{ box }}'; else scripts/build.sh '{{ box }}'; fi
+
+# Pack a built Linux box for each provider, each with its SHA-256: just package almalinux-9
+package box:
+    {{ boxes }} package '{{ box }}'
+
+# Start a packed Linux box under QEMU, sign in as Vagrant does and check it: just test almalinux-9
+test box: deps
+    scripts/test.sh '{{ box }}'
+
+# Build, pack and test a Linux box.
+all box: (build box) (package box) (test box)
+
+# Write a box's catalogue, which `vagrant box add` takes. Give the address the box files will be served from, or nothing for this machine: just catalogue almalinux-9
+catalogue box base_url="":
+    {{ boxes }} catalogue '{{ box }}' --base-url '{{ base_url }}'
+
+# From WSL, add a box to Vagrant on Windows, with its version: just add almalinux-9
+add box: deps
+    scripts/add.sh '{{ box }}'
+
+# From WSL, bring a box up on Hyper-V with Vagrant, check it and destroy it: just test-hyperv almalinux-9
+test-hyperv box: deps
+    scripts/test-hyperv.sh '{{ box }}'
+
+# Scan the full git history for secrets, with the gitleaks packer-images pins.
+secrets: deps
+    cd '{{ golden }}' && uv run --quiet scripts/images.py tools gitleaks
+    gitleaks git --redact --verbose .
+
+# Delete build output, or one box's: just clean almalinux-9
+clean box="":
+    rm -rf -- 'output/{{ box }}'

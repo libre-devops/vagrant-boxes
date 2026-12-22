@@ -1,0 +1,64 @@
+---
+# Prepares this machine to build boxes: QEMU, UEFI firmware and the rest from the distribution's own
+# packages, access to KVM, and packer-images' pinned Packer, whose download it checks against
+# HashiCorp's signature. Run it with `just setup`.
+- name: Prepare this machine to build boxes
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    setup_packages:
+      Debian: [qemu-system-x86, qemu-utils, ovmf, xorriso, gnupg, git, openssh-client, pigz]
+      RedHat: [qemu-kvm, qemu-img, edk2-ovmf, xorriso, gnupg2, git, openssh-clients, pigz]
+    setup_user: "{{ ansible_facts['user_id'] }}"
+    setup_repo: "{{ playbook_dir | dirname }}"
+    setup_golden: "{{ setup_repo }}/.cache/packer-images"
+  tasks:
+    - name: Install QEMU, UEFI firmware and the build tools
+      become: true
+      ansible.builtin.package:
+        name: "{{ setup_packages[ansible_facts['os_family']] }}"
+        state: present
+      register: setup_install
+      until: setup_install is succeeded
+      retries: 5
+      delay: 30
+
+    - name: Let this account use KVM
+      become: true
+      ansible.builtin.user:
+        name: "{{ setup_user }}"
+        groups: [kvm]
+        append: true
+      notify: Say when KVM access takes effect
+
+    - name: Check packer-images out at the pinned commit
+      ansible.builtin.command: uv run --quiet --no-sync scripts/boxes.py source
+      args:
+        chdir: "{{ setup_repo }}"
+      changed_when: false
+
+    - name: Install packer-images' pinned Packer, and its roles and collections
+      ansible.builtin.command: just {{ item }}
+      args:
+        chdir: "{{ setup_golden }}"
+      loop: [tools, deps]
+      register: setup_golden_tools
+      until: setup_golden_tools is succeeded
+      retries: 3
+      delay: 30
+      changed_when: true
+
+    - name: Read the version installed
+      ansible.builtin.command: "{{ setup_golden }}/.tools/bin/packer version"
+      register: setup_packer
+      changed_when: false
+
+    - name: Say what is ready
+      ansible.builtin.debug:
+        msg: "{{ setup_packer.stdout_lines | first }}"
+
+  handlers:
+    - name: Say when KVM access takes effect
+      ansible.builtin.debug:
+        msg: Sign out and in again, so this account can use KVM.
