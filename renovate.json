@@ -1,0 +1,90 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate bumps the packer-images commit and container images in versions.yml and the examples, the Ansible roles and collections, the Packer plugins, the Python tools and GitHub Actions digests. The commit and the roles are what the boxes are made of, so each gets its own pull request, which builds and tests both Linux boxes before it can merge.",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits"
+  ],
+  "timezone": "Europe/London",
+  "schedule": [
+    "* 0-6 * * 6"
+  ],
+  "minimumReleaseAge": "7 days",
+  "labels": [
+    "dependencies"
+  ],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes skip the weekly schedule and the release-age wait",
+    "enabled": true,
+    "schedule": [
+      "at any time"
+    ],
+    "minimumReleaseAge": null,
+    "labels": [
+      "security"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "packer-images, followed on its main branch",
+      "managerFilePatterns": [
+        "/^versions\\.yml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>git-refs)\\s+depName=(?<depName>\\S+)\\s+currentValue=(?<currentValue>\\S+)\\s*\\n\\s*commit:\\s*(?<currentDigest>[0-9a-f]{40})"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Libre DevOps container images in versions.yml and the examples, each a tag and its digest",
+      "managerFilePatterns": [
+        "/^versions\\.yml$/",
+        "/^examples/.+/Vagrantfile$/"
+      ],
+      "matchStrings": [
+        "(?<depName>ghcr\\.io/libre-devops/[\\w-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[0-9a-f]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Packer plugins",
+      "managerFilePatterns": [
+        "/^packer/plugins\\.pkr\\.hcl$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>github-releases)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*version\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Ansible collections together",
+      "matchManagers": [
+        "ansible-galaxy"
+      ],
+      "groupName": "ansible collections"
+    },
+    {
+      "description": "The roles that make the boxes, one pull request each",
+      "matchManagers": [
+        "ansible-galaxy"
+      ],
+      "matchPackageNames": [
+        "libre_devops.*"
+      ],
+      "groupName": null,
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Python tools in one weekly pull request",
+      "matchManagers": [
+        "pep621"
+      ],
+      "groupName": "python tools"
+    }
+  ]
+}
