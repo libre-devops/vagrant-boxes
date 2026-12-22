@@ -22,8 +22,7 @@ boxes:
 # Install the Python tools, the Ansible roles and collections, and packer-images at the pinned commit.
 deps:
     uv sync --locked --quiet
-    scripts/retry.sh 5 20 uv run --no-sync ansible-galaxy role install -r requirements.yml -p .ansible/roles
-    scripts/retry.sh 5 20 uv run --no-sync ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+    scripts/galaxy.sh
     {{ boxes }} source
 
 # Install the pinned Packer and gitleaks, each download checked, and packer-images' roles and collections.
