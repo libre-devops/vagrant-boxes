@@ -1,0 +1,37 @@
+# Development and build tools only. The boxes themselves have no Python dependencies.
+[project]
+name = "vagrant-boxes"
+version = "0.0.0"
+description = "Build tools for the Libre DevOps Vagrant boxes"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "ansible-core>=2.21,<2.23",
+  "ansible-lint>=26.10,<27",
+  "pytest>=9,<10",
+  # Checks a running box.
+  "pytest-testinfra>=10.2,<12",
+  # Ansible reaches the Windows box over WinRM.
+  "pywinrm>=0.5,<1",
+  "pyyaml>=6.0,<7",
+  "ruff>=0.14,<1",
+  "yamllint>=1.38,<2",
+  "zizmor>=1.16,<2",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+# Only resolve releases at least a week old, so a freshly published bad release is not picked up.
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 160
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+# No .pytest_cache in the repository.
+addopts = "-p no:cacheprovider"

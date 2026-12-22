@@ -1,0 +1,11 @@
+---
+# Collections the playbooks use, pinned. Renovate bumps them.
+collections:
+  - name: ansible.posix
+    version: 2.2.2
+  - name: ansible.windows
+    version: 3.9.2
+  - name: community.general
+    version: 14.1.0
+  - name: community.windows
+    version: 3.3.0
