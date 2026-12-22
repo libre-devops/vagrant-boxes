@@ -19,15 +19,20 @@ default:
 boxes:
     @{{ boxes }} list
 
-# Install the Python tools and Ansible collections, and check packer-images out at the pinned commit.
+# Install the Python tools, the Ansible roles and collections, and packer-images at the pinned commit.
 deps:
     uv sync --locked --quiet
+    scripts/retry.sh 5 20 uv run --no-sync ansible-galaxy role install -r requirements.yml -p .ansible/roles
     scripts/retry.sh 5 20 uv run --no-sync ansible-galaxy collection install -r requirements.yml -p .ansible/collections
     {{ boxes }} source
 
-# Prepare this machine to build boxes, with Ansible: QEMU, UEFI firmware, KVM access and the pinned Packer. Asks for your sudo password if it needs one: just setup
-setup *args: deps
-    ANSIBLE_CONFIG=ansible.cfg uv run --no-sync ansible-playbook ansible/setup.yml {{ if args == "" { if env_var_or_default("CI", "") == "" { "--ask-become-pass" } else { "" } } else { args } }}
+# Install the pinned Packer and gitleaks, each download checked, and packer-images' roles and collections.
+tools: deps
+    cd '{{ golden }}' && env -u VIRTUAL_ENV just tools && env -u VIRTUAL_ENV just deps
+
+# Prepare this machine to build boxes: QEMU, UEFI firmware and KVM access with libre_devops.qemu_host, then the pinned tools. Asks for your sudo password, except in CI: just setup
+setup *args: deps && tools
+    ANSIBLE_CONFIG=ansible.cfg uv run --no-sync ansible-playbook ansible/setup.yml {{ if env_var_or_default("CI", "") == "" { "--ask-become-pass" } else { "" } }} {{ args }}
 
 # Lint YAML, playbooks, shell scripts, Python, Packer formatting and workflows.
 lint: deps
@@ -80,8 +85,7 @@ test-hyperv box: deps
     scripts/test-hyperv.sh '{{ box }}'
 
 # Scan the full git history for secrets, with the gitleaks packer-images pins.
-secrets: deps
-    cd '{{ golden }}' && uv run --quiet scripts/images.py tools gitleaks
+secrets: tools
     gitleaks git --redact --verbose .
 
 # Delete build output, or one box's: just clean almalinux-9

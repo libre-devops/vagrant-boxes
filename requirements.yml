@@ -1,5 +1,15 @@
 ---
-# Collections the playbooks use, pinned. Renovate bumps them.
+# The roles that make the boxes and prepare a build machine, and the collections they need, pinned.
+# Renovate bumps them. A link in .ansible/roles to a checkout of a role is used in place of its
+# release: see CONTRIBUTING.md.
+roles:
+  - name: libre_devops.qemu_host
+    version: 1.0.0
+  - name: libre_devops.vagrant_box_linux
+    version: 1.0.0
+  - name: libre_devops.vagrant_box_windows
+    version: 1.0.0
+
 collections:
   - name: ansible.posix
     version: 2.2.2
