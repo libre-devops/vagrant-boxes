@@ -84,6 +84,12 @@ add box: deps
 test-hyperv box: deps
     scripts/test-hyperv.sh '{{ box }}'
 
+drawio_export := "docker.io/rlespinasse/drawio-export:v4.60.0@sha256:2c133c2bbb42ba97fb3c8aca83fd62be3927fef8c7caeba2673d4092b7f6c578"
+
+# Export each page of docs/diagrams as an SVG that GitHub shows and draw.io still edits. Needs podman.
+diagrams:
+    podman run --rm -v "{{ justfile_directory() }}/docs/diagrams:/data:Z" -w /data {{ drawio_export }} --format svg --output export --embed-diagram --embed-svg-images --embed-svg-fonts false --border 10 .
+
 # Scan the full git history for secrets, with the gitleaks packer-images pins.
 secrets: tools
     gitleaks git --redact --verbose .
