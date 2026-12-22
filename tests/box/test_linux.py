@@ -18,7 +18,7 @@ def test_no_unit_failed(host):
 
 def test_nothing_held_the_boot_up(root):
     """A service that waits for a device of another hypervisor holds every boot up for 90 seconds."""
-    assert root.run("journalctl --boot --output cat --no-pager | grep '/start timed out'").stdout == ""
+    assert root.run("journalctl --boot _PID=1 --output cat --no-pager | grep '/start timed out'").stdout == ""
 
 
 def test_sudo_asks_for_no_password(host):
