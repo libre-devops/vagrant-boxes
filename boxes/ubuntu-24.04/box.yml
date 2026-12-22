@@ -1,0 +1,22 @@
+---
+# Ubuntu 24.04 LTS, hardened to CIS Level 1 Server.
+
+name: ubuntu-24.04
+box: libre-devops/ubuntu-24.04
+version: 1.0.0
+description: Ubuntu 24.04 LTS, hardened to CIS Level 1 Server, with podman
+family: linux
+image: ubuntu-24.04
+providers: [hyperv, libvirt]
+
+# Defaults a Vagrantfile can change.
+memory: 4096
+cpus: 2
+
+# The disk is larger than the golden image's 32 GB, so container images and packages fit. It is
+# dynamic: a box takes only what is written to it. Sizes not listed stay as the golden image has them.
+disk_gb: 64
+volumes:
+  home: 20g
+  var: 16g
+  var_tmp: 4g

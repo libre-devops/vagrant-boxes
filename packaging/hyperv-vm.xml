@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The VM a Hyper-V box describes. Vagrant reads these elements and makes the VM itself with New-VM,
+  so a box needs no export from Hyper-V and can be packed on Linux. Every value needs its type
+  attribute: without one, PowerShell reads the element as a string and Vagrant finds nothing in it.
+-->
+<configuration>
+  <properties>
+    <name type="string">${name}</name>
+    <!-- 1 is generation 2 (UEFI). -->
+    <subtype type="integer">1</subtype>
+    <notes type="string">${notes}</notes>
+  </properties>
+  <settings>
+    <processors>
+      <count type="integer">${cpus}</count>
+    </processors>
+    <memory>
+      <bank>
+        <dynamic_memory_enabled type="bool">False</dynamic_memory_enabled>
+        <limit type="integer">${memory}</limit>
+        <reservation type="integer">${memory}</reservation>
+        <size type="integer">${memory}</size>
+      </bank>
+    </memory>
+  </settings>
+  <boot>
+    <device0 type="string">HardDrive</device0>
+  </boot>
+  <secure_boot_enabled type="bool">True</secure_boot_enabled>
+  <secure_boot_template type="string">${secure_boot_template}</secure_boot_template>
+  <scsi>
+    <ChannelInstanceGuid type="string">{6d2f9a1c-52b7-4c39-9d11-0c1f5c6c7a01}</ChannelInstanceGuid>
+    <controller0>
+      <drive0>
+        <pathname type="string">${disk}</pathname>
+        <type type="string">VHD</type>
+      </drive0>
+    </controller0>
+  </scsi>
+</configuration>
