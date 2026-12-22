@@ -16,6 +16,11 @@ def test_no_unit_failed(host):
     assert host.check_output("systemctl list-units --failed --plain --no-legend") == ""
 
 
+def test_nothing_held_the_boot_up(root):
+    """A service that waits for a device of another hypervisor holds every boot up for 90 seconds."""
+    assert root.run("journalctl --boot --output cat --no-pager | grep '/start timed out'").stdout == ""
+
+
 def test_sudo_asks_for_no_password(host):
     assert host.check_output("sudo -n id -u") == "0"
 
