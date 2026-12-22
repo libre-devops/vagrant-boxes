@@ -15,9 +15,8 @@
         content: "Served by {{ ansible_facts['hostname'] }}\n"
         mode: "0644"
 
-    # The image's firewall lets SSH in and nothing else.
+    # The image's firewall lets SSH in and nothing else. The container has no ufw module.
     - name: Let HTTP in
-      community.general.ufw:
-        rule: allow
-        port: "80"
-        proto: tcp
+      ansible.builtin.command: ufw allow 80/tcp
+      register: web_firewall
+      changed_when: "'added' in web_firewall.stdout"
