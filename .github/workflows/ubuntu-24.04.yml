@@ -16,6 +16,7 @@ on:
       - scripts/*.py
       - scripts/*.sh
       - tests/box/**
+      - tests/libvirt/**
       - ansible.cfg
       - requirements.yml
       - versions.yml

@@ -37,7 +37,7 @@ setup *args: deps && tools
 lint: deps
     uv run --no-sync yamllint .
     uv run --no-sync ansible-lint
-    shellcheck -S warning scripts/*.sh
+    shellcheck -S warning scripts/*.sh tests/libvirt/*.sh
     uv run --no-sync ruff check scripts tests
     uv run --no-sync ruff format --check scripts tests
     packer fmt -check -diff packer
@@ -74,6 +74,10 @@ all box: (build box) (package box) (test box)
 # Write a box's catalogue, which `vagrant box add` takes. Give the address the box files will be served from, or nothing for this machine: just catalogue almalinux-9
 catalogue box base_url="":
     {{ boxes }} catalogue '{{ box }}' --base-url '{{ base_url }}'
+
+# Bring a packed Linux box up with Vagrant on libvirt, in a container that has both, check it and destroy it: just test-libvirt almalinux-9
+test-libvirt box: deps
+    scripts/test-libvirt.sh '{{ box }}'
 
 # From WSL, add a box to Vagrant on Windows, with its version: just add almalinux-9
 add box: deps

@@ -10,5 +10,6 @@ Notable changes to the boxes and to how they are built. The format follows [Keep
 - `libre-devops/ubuntu-24.04` 1.0.0, for Hyper-V and libvirt: packer-images' `ubuntu-24.04` golden image, hardened to CIS Level 1 Server.
 - `libre-devops/windows-11` 1.0.0, for Hyper-V: Windows 11 Pro from your own installation media, with every update, WinRM and OpenSSH.
 - Examples that run the Libre DevOps toolbox and ansible container images in a box.
+- `just test-libvirt`, which tests a box with Vagrant on libvirt in a container, here and in CI.
 
 This replaces the 2023 repositories `linux-vagrant-boxes` and `windows-vagrant-boxes`.

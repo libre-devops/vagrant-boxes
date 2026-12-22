@@ -22,12 +22,13 @@ Vagrant.configure("2") do |config|
     libvirt.cpu_mode = "host-passthrough"
     libvirt.machine_type = "q35"
     libvirt.disk_bus = "virtio"
-    # The image boots with UEFI only. The firmware's path differs by distribution.
+    # The image boots with UEFI only. These are the firmware builds that need no variable store, which
+    # each VM would need its own of. Where a distribution has none, see docs/libvirt.md.
     libvirt.loader = [
-      "/usr/share/OVMF/OVMF_CODE_4M.fd",
-      "/usr/share/OVMF/OVMF_CODE.fd",
-      "/usr/share/edk2/ovmf/OVMF_CODE.fd",
-      "/usr/share/edk2/x64/OVMF_CODE.4m.fd",
+      "/usr/share/ovmf/OVMF.fd",                 # Debian, Ubuntu
+      "/usr/share/edk2/ovmf/OVMF.stateless.fd",  # Fedora
+      "/usr/share/edk2/x64/OVMF.4m.fd",          # Arch Linux
+      "/usr/share/qemu/ovmf-x86_64-4m.bin",      # openSUSE
     ].find { |path| File.exist?(path) }
   end
 end

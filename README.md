@@ -72,7 +72,7 @@ Vagrant.configure("2") do |config|
 end
 ```
 
-[`docs/hyper-v.md`](./docs/hyper-v.md) covers Hyper-V: permissions, switches, disk space and reaching a VM from WSL.
+[`docs/hyper-v.md`](./docs/hyper-v.md) covers Hyper-V: permissions, switches, disk space and reaching a VM from WSL. [`docs/libvirt.md`](./docs/libvirt.md) covers libvirt and its UEFI firmware.
 
 ## What a box changes
 
@@ -101,7 +101,8 @@ A box has a published password and published keys. Keep it on a private network,
 | Vagrant layer | `just build` | Starts the golden disk in Packer, updates it, runs `libre_devops.vagrant_box_linux`, and generalises it with packer-images' own playbook. |
 | Pack | `just package` | Packs that one disk twice: a VHDX with a VM definition for Hyper-V, and a qcow2 for libvirt, each with its SHA-256. |
 | Test | `just test` | Starts the packed box with nothing attached, signs in as Vagrant does, and runs the [Testinfra](https://testinfra.readthedocs.io/) checks in [`tests/box`](./tests/box). |
-| Test on Hyper-V | `just test-hyperv` | Runs `vagrant up` on two VMs from the box, checks each has its own name and identity, restarts one, and destroys both. |
+| Test on libvirt | `just test-libvirt` | Runs `vagrant up` on two VMs from the box, checks each has its own name and identity, restarts one, and destroys both. Vagrant and libvirt run in a container. |
+| Test on Hyper-V | `just test-hyperv` | The same on Hyper-V, from WSL. |
 
 Packer starts VMs and Ansible configures them. The roles come from Ansible Galaxy, pinned in [`requirements.yml`](./requirements.yml):
 
@@ -139,6 +140,7 @@ Each Linux box has podman, set up for the `vagrant` user, and room for the image
 | `just boxes` | Lists the boxes. |
 | `just setup` | Prepares this machine to build. |
 | `just all <box>` | Builds, packs and tests a Linux box. `just build`, `just package` and `just test` do one step. |
+| `just test-libvirt <box>` | Tests a packed box with Vagrant on libvirt: see [`docs/libvirt.md`](./docs/libvirt.md). |
 | `just add <box>` | From WSL, adds a box to Vagrant on Windows, with its version. |
 | `just test-hyperv <box>` | From WSL, tests an added box on Hyper-V. |
 | `just catalogue <box> [address]` | Writes the catalogue `vagrant box add` reads: see [`docs/publishing.md`](./docs/publishing.md). |

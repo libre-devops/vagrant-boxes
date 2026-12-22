@@ -69,6 +69,11 @@ jobs:
           BOX: ${{ inputs.box }}
         run: just test "$BOX"
 
+      - name: Test with Vagrant on libvirt
+        env:
+          BOX: ${{ inputs.box }}
+        run: just test-libvirt "$BOX"
+
       - name: Keep the build record and the test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

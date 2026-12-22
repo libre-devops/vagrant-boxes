@@ -19,4 +19,4 @@ Notes for coding agents. The README explains what this repository is, and CONTRI
 - **`vagrant box add file.box` gives version 0.** A version needs a catalogue, which `just add` writes.
 - **Vagrant's curl opens a WSL path as `file:////wsl.localhost/...`**, four slashes.
 - **Windows PowerShell 5.1 runs the scripts in `scripts/windows`.** Keep them ASCII, and run them through `on_host` in `scripts/host.sh`.
-- **`shellcheck` and `just` cannot see Hyper-V failures.** A change to `scripts/windows` or `packaging` needs `just test-hyperv`.
+- **`shellcheck` and `just` cannot see Hyper-V failures.** A change to `scripts/windows` or `packaging` needs `just test-hyperv`, and one to `packaging/linux.Vagrantfile` needs `just test-libvirt` too: `just test` starts the disk without Vagrant.
