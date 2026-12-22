@@ -1,0 +1,14 @@
+# Changelog
+
+Notable changes to the boxes and to how they are built. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each box has its own [semantic version](https://semver.org/), in its `box.yml`.
+
+## Unreleased
+
+### Added
+
+- `libre-devops/almalinux-9` 1.0.0, for Hyper-V and libvirt: packer-images' `rhel-9` golden image, which is AlmaLinux 9 hardened to CIS Level 1 Server.
+- `libre-devops/ubuntu-24.04` 1.0.0, for Hyper-V and libvirt: packer-images' `ubuntu-24.04` golden image, hardened to CIS Level 1 Server.
+- `libre-devops/windows-11` 1.0.0, for Hyper-V: Windows 11 Pro from your own installation media, with every update, WinRM and OpenSSH.
+- Examples that run the Libre DevOps toolbox and ansible container images in a box.
+
+This replaces the 2023 repositories `linux-vagrant-boxes` and `windows-vagrant-boxes`.
