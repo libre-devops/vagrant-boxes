@@ -1,0 +1,9 @@
+---
+# Makes a Vagrant box of the Windows build VM, over WinRM. New-BoxVm.ps1 installed Windows;
+# Save-BoxVm.ps1 packs the disk once the role's last step, Sysprep, has shut the VM down.
+# scripts/boxes.py renders the role's variables from box.yml.
+- name: Make a Vagrant box of Windows
+  hosts: windows_build
+  gather_facts: false
+  roles:
+    - role: libre_devops.vagrant_box_windows
