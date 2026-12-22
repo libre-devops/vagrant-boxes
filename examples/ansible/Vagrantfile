@@ -1,0 +1,22 @@
+# Provisions a VM with a playbook, and with no Ansible installed on the VM or on your machine: the
+# Libre DevOps ansible container image runs in the VM and connects back to it over SSH.
+
+ANSIBLE = "ghcr.io/libre-devops/ansible:2.22@sha256:e3f1c087a76c36f153a6a908d94f09ff37082ad7e2c46f18d4d1078f54686ca3"
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "libre-devops/ubuntu-24.04"
+  config.vm.hostname = "web"
+
+  config.vm.provision "file", source: "playbook.yml", destination: "ansible/playbook.yml"
+  config.vm.provision "shell", privileged: false, inline: <<~SHELL
+    set -eu
+    # A key for this VM to reach itself with.
+    if [ ! -f "$HOME/ansible/key" ]; then
+      ssh-keygen -q -t ed25519 -N '' -C ansible -f "$HOME/ansible/key"
+      cat "$HOME/ansible/key.pub" >> "$HOME/.ssh/authorized_keys"
+    fi
+    podman run --rm --network host --userns keep-id --user "$(id -u):0" --volume "$HOME/ansible:/work:Z" \
+      --env ANSIBLE_HOST_KEY_CHECKING=false #{ANSIBLE} \
+      ansible-playbook --inventory 127.0.0.1, --user vagrant --private-key /work/key /work/playbook.yml
+  SHELL
+end

@@ -1,0 +1,20 @@
+# A hardened VM whose shell is the Libre DevOps toolbox container: Terraform, Azure CLI, PowerShell
+# and the rest, the same image CI jobs run in. `vagrant up`, then `vagrant ssh -c toolbox`.
+
+TOOLBOX = "ghcr.io/libre-devops/toolbox:1@sha256:55612163582be2951ed0d84b2fdccfd9db6a3194154c29ff4e0187d4de71d806"
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "libre-devops/almalinux-9"
+  config.vm.hostname = "toolbox"
+
+  config.vm.provision "shell", privileged: false, inline: <<~SHELL
+    podman pull --quiet #{TOOLBOX}
+    mkdir -p "$HOME/work"
+    sudo tee /usr/local/bin/toolbox >/dev/null <<'SCRIPT'
+    #!/bin/sh
+    # ~/work in the VM is /work in the container. Files made there belong to the vagrant user.
+    exec podman run --rm --interactive --tty --userns keep-id --user "$(id -u):0" --volume "$HOME/work:/work:Z" #{TOOLBOX} "$@"
+    SCRIPT
+    sudo chmod 755 /usr/local/bin/toolbox
+  SHELL
+end
