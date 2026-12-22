@@ -1,7 +1,6 @@
 ---
 # The roles that make the boxes and prepare a build machine, and the collections they need, pinned.
-# Renovate bumps them. A link in .ansible/roles to a checkout of a role is used in place of its
-# release: see CONTRIBUTING.md.
+# Renovate bumps them. To work on a role, link a checkout of it: see CONTRIBUTING.md.
 roles:
   - name: libre_devops.qemu_host
     version: 1.0.0
