@@ -6,8 +6,8 @@
 .DESCRIPTION
     Uses a folder and VMs of its own, removed at the end whether the checks passed or not. It checks
     what only Hyper-V can show: the box boots from its Hyper-V disk with Secure Boot, Vagrant finds
-    its address and signs in, config.vm.hostname takes effect, a provisioner runs, the VM comes back
-    after a reload, and a second VM from the same box has an identity of its own.
+    its address and signs in, config.vm.hostname takes effect, a provisioner runs, OpenSSH is on, the
+    VM comes back after a reload, and a second VM from the same box has an identity of its own.
 
 .EXAMPLE
     .\Test-Box.ps1 -Name libre-devops/almalinux-9 -Version 1.0.0 -Family linux
@@ -77,6 +77,8 @@ if ($Family -eq 'windows') {
     # The machine SID: a local account's SID without its last part.
     $readIdentity = '(Get-LocalUser vagrant).SID.AccountDomainSid.Value'
     $readName = '[System.Net.Dns]::GetHostName()'
+    $readSsh = '(Get-Service sshd).Status.ToString().ToLower()'
+    $sshIsOn = 'running'
 }
 else {
     $provision = 'echo provisioned > /var/tmp/provisioned'
@@ -84,6 +86,8 @@ else {
     $readMark = 'sudo cat /var/tmp/provisioned'
     $readIdentity = 'cat /etc/machine-id'
     $readName = 'hostname'
+    $readSsh = 'systemctl is-active sshd ssh | grep -m1 -w active'
+    $sshIsOn = 'active'
 }
 
 New-Item -ItemType Directory -Force -Path $WorkFolder | Out-Null
@@ -110,6 +114,7 @@ try {
         Write-Step ('{0} is up after {1:N0} s' -f $machine, $watch.Elapsed.TotalSeconds)
         Assert-Equal -What 'Name' -Actual (Get-GuestOutput -Machine $machine -Command $readName) -Expected $machine
         Assert-Equal -What 'Provisioner' -Actual (Get-GuestOutput -Machine $machine -Command $readMark) -Expected 'provisioned'
+        Assert-Equal -What 'OpenSSH' -Actual (Get-GuestOutput -Machine $machine -Command $readSsh) -Expected $sshIsOn
         Get-GuestOutput -Machine $machine -Command $readIdentity
     }
     if ($identities[0] -eq $identities[1]) {

@@ -35,7 +35,7 @@ The build VM, its disk and the copy of the answer file are removed at the end, p
 | Defender | On, with the platform and definitions from the build. Not onboarded to Defender for Endpoint, so a VM can be. |
 | Windows Update | On. |
 
-The first `vagrant up` finishes Windows' setup, so it takes several minutes.
+The first `vagrant up` finishes Windows' setup, so it takes several minutes. Vagrant can connect once Windows has signed `vagrant` in for the first and only time by itself.
 
 The box has no virtual TPM. Features that need one, such as BitLocker with a TPM protector or Windows Hello for Business, do not work in it.
 
