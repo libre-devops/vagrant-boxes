@@ -100,7 +100,7 @@ end
 | `vmconnect localhost win11-dev` | Opens its console. Sign in as `vagrant`, password `vagrant`. |
 | `vagrant destroy` | Removes the VM. The box stays. |
 
-The first `vagrant up` finishes Windows' setup, so it takes about three to four minutes. Vagrant connects once Windows has signed `vagrant` in by itself, which it does that one time only.
+The first `vagrant up` finishes Windows' setup, so it takes about four minutes. Vagrant connects once Windows has signed `vagrant` in by itself, which it does that one time only.
 
 Shell provisioners run elevated.
 
