@@ -15,4 +15,8 @@ Notable changes to the boxes and to how they are built. The format follows [Keep
 - `just release`, which publishes a box to a GitHub release and its catalogue to GitHub Pages. [`docs/publishing.md`](./docs/publishing.md) says which boxes may be published.
 - A guide to [building and using the Windows boxes](./docs/windows.md).
 
+### Changed
+
+- The Windows boxes wait up to 10 minutes for a new VM's address. Vagrant's own limit of 2 minutes is too short for Windows Server.
+
 This replaces the 2023 repositories `linux-vagrant-boxes` and `windows-vagrant-boxes`.

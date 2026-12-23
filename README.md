@@ -117,7 +117,7 @@ Packer starts VMs and Ansible configures them. The roles come from Ansible Galax
 | Role | Used for |
 |---|---|
 | [`libre_devops.vagrant_box_linux`](https://github.com/libre-devops/ansible-role-vagrant-box-linux) | The Vagrant layer of the Linux boxes |
-| [`libre_devops.vagrant_box_windows`](https://github.com/libre-devops/ansible-role-vagrant-box-windows) | Everything inside the Windows box |
+| [`libre_devops.vagrant_box_windows`](https://github.com/libre-devops/ansible-role-vagrant-box-windows) | Everything inside the Windows boxes |
 | [`libre_devops.qemu_host`](https://github.com/libre-devops/ansible-role-qemu-host) | `just setup` |
 
 The pipelines build and test both Linux boxes weekly. A box's version changes when someone changes `box.yml`, so raise it to publish newer packages under a new version.

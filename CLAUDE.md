@@ -18,5 +18,7 @@ Notes for coding agents. The README explains what this repository is, and CONTRI
 - **Finalise runs `cloud-init clean --seed`**, so the box's own cloud-init data is in `/etc/cloud/cloud.cfg.d`, not in a seed folder.
 - **`vagrant box add file.box` gives version 0.** A version needs a catalogue, which `just add` writes.
 - **Vagrant's curl opens a WSL path as `file:////wsl.localhost/...`**, four slashes.
+- **Vagrant's Hyper-V provider adds the disk after the network card**, whatever `boot` says in the XML, so a new VM spends a minute on network boot first. The Windows role puts the disk first from then on.
+- **Windows Server's evaluation has one Sysprep in it.** Test a change to the role's Sysprep step with a fresh build, not in a VM made from the box.
 - **Windows PowerShell 5.1 runs the scripts in `scripts/windows`.** Keep them ASCII, and run them through `on_host` in `scripts/host.sh`.
 - **`shellcheck` and `just` cannot see Hyper-V failures.** A change to `scripts/windows` or `packaging` needs `just test-hyperv`, and one to `packaging/linux.Vagrantfile` needs `just test-libvirt` too: `just test` starts the disk without Vagrant.

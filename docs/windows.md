@@ -191,6 +191,7 @@ Put `KEEP=1` before `just build` to keep the VM after a failure, and look at it 
 | `A VM called ldo-build-win is already here` | An earlier build was kept, or stopped part way. Run `Stop-VM ldo-build-win -TurnOff` and `Remove-VM ldo-build-win`, then delete the `work` folder beside the box file. |
 | `was not ready within 90 minutes` | Setup stopped, and the console shows where. Check that the ISO is x64 and has the edition in `box.yml`. |
 | The build waits a long time on "Install every update" | Normal: Windows downloads and installs everything since the ISO was made, and restarts several times. |
+| `vagrant up` waits for WinRM and gives up | Rarely, Windows restarts part way through a new VM's first boot and never opens WinRM. Run `vagrant destroy`, then `vagrant up`. |
 | Vagrant says it needs administrator rights for Hyper-V | Your account is not in `Hyper-V Administrators` yet. Sign out and in again after joining. |
 
 ## Licensing
