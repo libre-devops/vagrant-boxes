@@ -138,6 +138,8 @@ config.vm.provision "shell", inline: "cscript.exe //nologo C:/Windows/System32/s
 
 An evaluation VM is for testing. When its time is up, destroy it and make a new one.
 
+The build uses the evaluation's last licence reset, so Sysprep fails with `0xc004d307` in a VM made from the box. To make an image with more in it, [add it to the build](#change-it).
+
 To build from licensed media instead, put [Microsoft's setup key for Windows Server 2025 Standard](https://learn.microsoft.com/windows-server/get-started/kms-client-activation-keys) in `setup_key` in [`box.yml`](../boxes/windows-server-2025/box.yml), and give the build that ISO. If Setup stops to ask which edition to install, `edition` there does not match the name on your ISO. Only the evaluation media, and only the edition with the desktop, has been tested.
 
 ## Keep it up to date
