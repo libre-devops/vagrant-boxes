@@ -20,3 +20,6 @@ volumes:
   home: 20g
   var: 16g
   var_tmp: 4g
+
+# Whether `just release` may publish it: see docs/publishing.md.
+publish: false

@@ -19,9 +19,12 @@ default:
 boxes:
     @{{ boxes }} list
 
-# Install the Python tools, the Ansible roles and collections, and packer-images at the pinned commit.
-deps:
+# Install the Python tools.
+python:
     uv sync --locked --quiet
+
+# Install the Python tools, the Ansible roles and collections, and packer-images at the pinned commit.
+deps: python
     scripts/galaxy.sh
     {{ boxes }} source
 
@@ -86,6 +89,27 @@ add box: deps
 # From WSL, bring a box up on Hyper-V with Vagrant, check it and destroy it: just test-hyperv almalinux-9
 test-hyperv box: deps
     scripts/test-hyperv.sh '{{ box }}'
+
+# Publish a box from main: CI builds and tests it again, makes its GitHub release and updates the catalogues: just release almalinux-9
+release box:
+    {{ boxes }} release-tag '{{ box }}'
+    gh workflow run release.yml --repo libre-devops/vagrant-boxes --ref main -f 'box={{ box }}'
+
+# Check that a box may be published and that its version is not released yet.
+release-check box:
+    tag=$({{ boxes }} release-tag '{{ box }}'); if gh release view "$tag" >/dev/null 2>&1; then echo "$tag is already released: raise the version in box.yml" >&2; exit 1; fi; echo "$tag can be released"
+
+# Make the GitHub release of a packed and tested box. CI runs this.
+publish box:
+    scripts/publish.sh '{{ box }}'
+
+# Write the catalogues of every released box into output/site, for GitHub Pages. CI runs this.
+site:
+    scripts/site.sh
+
+# Check that a published box can be downloaded: just check-site almalinux-9 https://libre-devops.github.io/vagrant-boxes
+check-site box address:
+    scripts/retry.sh 10 15 {{ boxes }} check-site '{{ box }}' '{{ address }}'
 
 drawio_export := "docker.io/rlespinasse/drawio-export:v4.60.0@sha256:2c133c2bbb42ba97fb3c8aca83fd62be3927fef8c7caeba2673d4092b7f6c578"
 

@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from string import Template
@@ -31,7 +33,7 @@ PACKAGING = ROOT / "packaging"
 VERSIONS = ROOT / "versions.yml"
 GOLDEN = ROOT / ".cache" / "packer-images"
 
-FIELDS = {"name", "box", "version", "description", "family", "providers", "memory", "cpus", "disk_gb"}
+FIELDS = {"name", "box", "version", "description", "family", "providers", "memory", "cpus", "disk_gb", "publish"}
 LINUX_FIELDS = {"image", "volumes"}
 PROVIDERS = {"linux": {"hyperv", "libvirt"}, "windows": {"hyperv"}}
 SECURE_BOOT = {"linux": "MicrosoftUEFICertificateAuthority", "windows": "MicrosoftWindows"}
@@ -40,6 +42,9 @@ DIGEST_REFERENCE = re.compile(r"[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 # Vagrant boxes name architectures as Go does.
 ARCHITECTURE = "amd64"
+REPOSITORY = "https://github.com/libre-devops/vagrant-boxes"
+# GitHub refuses a release file of this size or larger.
+RELEASE_FILE_LIMIT = 2 * 1024**3
 
 
 class Failure(Exception):
@@ -101,6 +106,10 @@ class Box:
         """Where packer-images leaves the golden image this box is a layer on."""
         return GOLDEN / "output" / str(self.spec["image"]) / "qemu"
 
+    @property
+    def release_tag(self) -> str:
+        return f"{self.name}-{self.spec['version']}"
+
     def box_file(self, provider: str) -> Path:
         return self.output / f"{self.name}-{self.spec['version']}-{provider}-{ARCHITECTURE}.box"
 
@@ -124,6 +133,10 @@ class Box:
         unknown = set(self.spec["providers"]) - PROVIDERS[family]
         if unknown or not self.spec["providers"]:
             found.append(f"providers for {family} must be from {', '.join(sorted(PROVIDERS[family]))}")
+        if not isinstance(self.spec["publish"], bool):
+            found.append("publish must be true or false")
+        elif self.spec["publish"] and family == "windows":
+            found.append("a Windows box cannot be published: its licence does not allow it")
         return found
 
 
@@ -270,7 +283,7 @@ def record(box: Box) -> dict:
         "name": box.box,
         "version": box.version,
         "description": box.description,
-        "homepage": "https://github.com/libre-devops/vagrant-boxes",
+        "homepage": REPOSITORY,
     }
     if box.family == "linux":
         info["packer-images"] = golden_commit()
@@ -295,7 +308,7 @@ def write_metadata(box: Box, provider: str, folder: Path) -> None:
             PACKAGING / "hyperv-vm.xml",
             box,
             disk=f"{box.name}.vhdx",
-            notes=f"{box.box} {box.version}, https://github.com/libre-devops/vagrant-boxes",
+            notes=f"{box.box} {box.version}, {REPOSITORY}",
             secure_boot_template=SECURE_BOOT[box.family],
         )
         (machines / f"{box.name}.xml").write_text(xml, encoding="utf-8")
@@ -337,7 +350,10 @@ def command_package(args: argparse.Namespace) -> None:
             pack(folder, target)
         digest = sha256(target)
         target.with_suffix(".box.sha256").write_text(f"{digest}  {target.name}\n", encoding="utf-8")
-        print(f"{target.relative_to(ROOT)}: {target.stat().st_size / 1e9:.2f} GB")
+        size = target.stat().st_size
+        print(f"{target.relative_to(ROOT)}: {size / 1e9:.2f} GB")
+        if box.publish and size >= RELEASE_FILE_LIMIT:
+            raise Failure(f"{target.name} is too large for a GitHub release, which takes files under 2 GiB")
 
 
 def catalogue(box: Box, base_url: str) -> dict:
@@ -367,6 +383,67 @@ def command_catalogue(args: argparse.Namespace) -> None:
     target = box.output / f"{box.name}.json"
     target.write_text(json.dumps(catalogue(box, base_url), indent=2) + "\n", encoding="utf-8")
     print(target.relative_to(ROOT))
+
+
+def command_release_tag(args: argparse.Namespace) -> None:
+    """Prints the tag a box is released under, if it may be published."""
+    box = Box.load(args.box)
+    if not box.publish:
+        raise Failure(f"{box.box} is not published: docs/publishing.md says why")
+    print(box.release_tag)
+
+
+def merge(catalogues: list[dict]) -> dict[str, dict]:
+    """One catalogue for each box, with every released version, the newest first."""
+    merged: dict[str, dict] = {}
+    for one in catalogues:
+        entry = merged.setdefault(one["name"], {"name": one["name"], "description": "", "versions": []})
+        entry["versions"] += [version | {"description": one["description"]} for version in one["versions"]]
+    for name, entry in merged.items():
+        entry["versions"].sort(key=lambda version: [int(part) for part in version["version"].split(".")], reverse=True)
+        released = [version["version"] for version in entry["versions"]]
+        if len(set(released)) != len(released):
+            raise Failure(f"{name} has the same version in two releases: {', '.join(released)}")
+        entry["description"] = entry["versions"][0]["description"]
+        for version in entry["versions"]:
+            del version["description"]
+    return merged
+
+
+def command_site(args: argparse.Namespace) -> None:
+    """Writes what GitHub Pages serves: a catalogue for each released box, and a page that lists them."""
+    folder = Path(args.folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    merged = merge([json.loads(Path(path).read_text(encoding="utf-8")) for path in args.catalogues])
+    rows = []
+    for name, entry in sorted(merged.items()):
+        file = f"{name.split('/')[1]}.json"
+        (folder / file).write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+        newest = entry["versions"][0]["version"]
+        rows.append(f'<li><a href="{html.escape(file)}">{html.escape(name)}</a> {newest}: {html.escape(entry["description"])}</li>')
+    page = Template((PACKAGING / "site.html").read_text(encoding="utf-8"))
+    boxes = "\n      ".join(rows) or "<li>None yet.</li>"
+    (folder / "index.html").write_text(page.substitute(boxes=boxes, repository=REPOSITORY), encoding="utf-8")
+    print(f"{folder}: {len(merged)} boxes")
+
+
+def command_check_site(args: argparse.Namespace) -> None:
+    """Reads a box's catalogue as Vagrant does, and checks its version is there and its files can be downloaded."""
+    box = Box.load(args.box)
+    address = f"{args.address.rstrip('/')}/{box.name}.json"
+    try:
+        with urllib.request.urlopen(address, timeout=30) as response:
+            # Vagrant takes anything that is not JSON for a box file.
+            if "application/json" not in response.headers.get("Content-Type", ""):
+                raise Failure(f"{address} is not served as application/json")
+            versions_there = {version["version"]: version for version in json.load(response)["versions"]}
+        if box.version not in versions_there:
+            raise Failure(f"{address} does not have {box.version} yet")
+        for provider in versions_there[box.version]["providers"]:
+            with urllib.request.urlopen(urllib.request.Request(provider["url"], method="HEAD"), timeout=30) as response:
+                print(f"{provider['url']}: {int(response.headers['Content-Length']) / 1e9:.2f} GB")
+    except OSError as error:
+        raise Failure(f"{address}: {error}") from None
 
 
 def command_metadata(args: argparse.Namespace) -> None:
@@ -399,6 +476,11 @@ def main() -> int:
     metadata.add_argument("--provider", required=True)
     metadata.add_argument("--folder", required=True)
     add("catalogue", command_catalogue, "Write the box's catalogue.").add_argument("--base-url", help="where the box files will be; this machine by default")
+    add("release-tag", command_release_tag, "Print the tag a box is released under, if it may be published.")
+    site = add("site", command_site, "Write the catalogues of every released box, for GitHub Pages.", box=False)
+    site.add_argument("--folder", required=True)
+    site.add_argument("catalogues", nargs="*", help="each release's catalogue")
+    add("check-site", command_check_site, "Check a published box's catalogue and files.").add_argument("address")
 
     args = parser.parse_args()
     try:

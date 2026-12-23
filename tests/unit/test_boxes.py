@@ -23,12 +23,14 @@ LINUX = {
     "cpus": 2,
     "disk_gb": 64,
     "volumes": {"home": "20g"},
+    "publish": True,
 }
 WINDOWS = {key: value for key, value in LINUX.items() if key not in ("image", "volumes")} | {
     "name": "test-windows",
     "box": "libre-devops/test-windows",
     "family": "windows",
     "providers": ["hyperv"],
+    "publish": False,
 }
 
 
@@ -62,6 +64,7 @@ def test_an_unknown_box_names_the_known_ones():
         ({"providers": ["virtualbox"]}, "providers for linux"),
         ({"family": "macos"}, "family must be"),
         ({"colour": "blue"}, "colour is not a known setting"),
+        ({"publish": "yes"}, "publish must be true or false"),
     ],
 )
 def test_a_wrong_definition_is_refused(change, problem):
@@ -76,6 +79,11 @@ def test_a_missing_setting_is_refused():
 
 def test_windows_needs_no_golden_image():
     assert windows().problems() == []
+
+
+def test_a_windows_box_cannot_be_published():
+    found = boxes.Box("test-windows", WINDOWS | {"publish": True}).problems()
+    assert any("licence" in item for item in found), found
 
 
 @pytest.mark.parametrize(("make", "template"), [("linux", "MicrosoftUEFICertificateAuthority"), ("windows", "MicrosoftWindows")])
@@ -162,6 +170,54 @@ def test_the_catalogue_lists_each_provider(linux):
 def test_the_catalogue_needs_packed_boxes(linux):
     with pytest.raises(boxes.Failure, match="is not packed"):
         boxes.catalogue(linux, "https://example.com")
+
+
+def catalogue_of(version, name="test-linux", description="A box"):
+    return {"name": f"libre-devops/{name}", "description": description, "versions": [{"version": version, "providers": []}]}
+
+
+def test_every_release_is_in_the_catalogue_newest_first():
+    merged = boxes.merge([catalogue_of("1.9.0"), catalogue_of("1.10.0", description="Newer"), catalogue_of("1.0.0", "other")])
+    assert merged.keys() == {"libre-devops/test-linux", "libre-devops/other"}
+    box = merged["libre-devops/test-linux"]
+    assert [version["version"] for version in box["versions"]] == ["1.10.0", "1.9.0"]
+    assert box["description"] == "Newer"
+    assert "description" not in box["versions"][0]
+
+
+def test_a_version_released_twice_is_refused():
+    with pytest.raises(boxes.Failure, match="same version in two releases"):
+        boxes.merge([catalogue_of("1.0.0"), catalogue_of("1.0.0")])
+
+
+def write_site(folder, *catalogues):
+    paths = []
+    for number, one in enumerate(catalogues):
+        paths.append(folder / f"in-{number}.json")
+        paths[-1].write_text(json.dumps(one))
+    boxes.command_site(argparse.Namespace(folder=folder / "site", catalogues=paths))
+    return folder / "site"
+
+
+def test_the_site_has_a_catalogue_for_each_box_and_a_page(tmp_path):
+    site = write_site(tmp_path, catalogue_of("1.0.0", description="Fast & small"))
+    assert json.loads((site / "test-linux.json").read_text())["versions"][0]["version"] == "1.0.0"
+    page = (site / "index.html").read_text()
+    assert "libre-devops/test-linux</a> 1.0.0: Fast &amp; small" in page
+    assert "${" not in page
+
+
+def test_the_site_can_be_empty(tmp_path):
+    assert "None yet." in (write_site(tmp_path) / "index.html").read_text()
+
+
+def test_only_a_box_marked_for_it_is_released(linux, monkeypatch, capsys):
+    monkeypatch.setattr(boxes.Box, "load", classmethod(lambda cls, name: linux))
+    boxes.command_release_tag(argparse.Namespace(box="test-linux"))
+    assert capsys.readouterr().out == "test-linux-1.2.3\n"
+    linux.spec["publish"] = False
+    with pytest.raises(boxes.Failure, match="is not published"):
+        boxes.command_release_tag(argparse.Namespace(box="test-linux"))
 
 
 def golden(box, tmp_path, monkeypatch, commit):

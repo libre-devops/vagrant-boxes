@@ -1,8 +1,7 @@
 ---
 # Windows 11 Pro, patched and generalised.
 #
-# Built on a Hyper-V host from your own Windows ISO, by scripts/windows/New-WindowsBox.ps1, because
-# Windows cannot be redistributed. packer-images has no Windows image yet; when it does, this box
+# Built on a Hyper-V host from your own Windows ISO: see docs/windows-11.md. packer-images has no Windows image yet; when it does, this box
 # can become a layer on it like the Linux ones.
 
 name: windows-11
@@ -16,3 +15,6 @@ providers: [hyperv]
 memory: 4096
 cpus: 2
 disk_gb: 100
+
+# Windows cannot be redistributed.
+publish: false
