@@ -108,7 +108,7 @@ end
 | `vmconnect localhost win11-dev` | Opens its console. Sign in as `vagrant`, password `vagrant`. |
 | `vagrant destroy` | Removes the VM. The box stays. |
 
-The first `vagrant up` finishes Windows' setup, so it takes three to four minutes. Vagrant connects once Windows has signed `vagrant` in by itself, which it does that one time only.
+The first `vagrant up` finishes Windows' setup, so it takes three to five minutes. Windows 11 may install an update and restart as part of it. Vagrant connects once Windows has signed `vagrant` in by itself, which it does that one time only.
 
 Shell provisioners run elevated.
 
@@ -191,7 +191,8 @@ Put `KEEP=1` before `just build` to keep the VM after a failure, and look at it 
 | `A VM called ldo-build-win is already here` | An earlier build was kept, or stopped part way. Run `Stop-VM ldo-build-win -TurnOff` and `Remove-VM ldo-build-win`, then delete the `work` folder beside the box file. |
 | `was not ready within 90 minutes` | Setup stopped, and the console shows where. Check that the ISO is x64 and has the edition in `box.yml`. |
 | The build waits a long time on "Install every update" | Normal: Windows downloads and installs everything since the ISO was made, and restarts several times. |
-| `vagrant up` waits for WinRM and gives up | Rarely, Windows restarts part way through a new VM's first boot and never opens WinRM. Run `vagrant destroy`, then `vagrant up`. |
+| A new Windows 11 VM takes up to four minutes longer than usual to come up | The app that runs Windows' setup failed, which happens on about one new VM in 20, and the box ran setup again. There is nothing to do. `C:\Windows\Setup\Scripts\Watch-FirstBoot.log` in the VM shows it. |
+| A new Windows 11 VM stops at "Why did my PC restart?" | The same failure, in a box built with `vagrant_box_windows` 1.1.0 or earlier. Run `vagrant destroy`, then `vagrant up`, and build the box again when you can. |
 | Vagrant says it needs administrator rights for Hyper-V | Your account is not in `Hyper-V Administrators` yet. Sign out and in again after joining. |
 
 ## Licensing
