@@ -70,7 +70,7 @@ Add-LocalGroupMember -Group 'Hyper-V Administrators' -Member "$env:USERDOMAIN\$e
 | Configure | Ansible runs [`libre_devops.vagrant_box_windows`](https://github.com/libre-devops/ansible-role-vagrant-box-windows) from WSL: updates, OpenSSH, the answers for each VM's first boot, clean-up, then Sysprep. |
 | Pack | [`Save-BoxVm.ps1`](../scripts/windows/Save-BoxVm.ps1) compacts the disk and packs the box. |
 
-The box, its SHA-256 and the working files are under `%USERPROFILE%\HyperV\vagrant-boxes`. Set `BOX_BUILD_FOLDER` to another Windows path to use a different drive. The build VM, its disk and the copy of the answer file are removed at the end, pass or fail. Expect one to two hours, most of it Windows Update.
+The box, its SHA-256 and the working files are under `%USERPROFILE%\HyperV\vagrant-boxes`. Set `BOX_BUILD_FOLDER` to another Windows path to use a different drive. The build VM, its disk and the copy of the answer file are removed at the end, pass or fail. Expect an hour or more, most of it Windows Update.
 
 ## Use it
 
