@@ -3,7 +3,7 @@
 # Renovate bumps them. To work on a role, link a checkout of it: see CONTRIBUTING.md.
 roles:
   - name: libre_devops.qemu_host
-    version: 1.0.0
+    version: 1.0.1
   - name: libre_devops.vagrant_box_linux
     version: 1.0.0
   - name: libre_devops.vagrant_box_windows
