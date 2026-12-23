@@ -25,6 +25,7 @@ from string import Template
 from xml.sax.saxutils import escape
 
 import yaml
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 ROOT = Path(__file__).resolve().parent.parent
 BOXES = ROOT / "boxes"
@@ -34,10 +35,11 @@ VERSIONS = ROOT / "versions.yml"
 GOLDEN = ROOT / ".cache" / "packer-images"
 
 FIELDS = {"name", "box", "version", "description", "family", "providers", "memory", "cpus", "disk_gb", "publish"}
-LINUX_FIELDS = {"image", "volumes"}
+FAMILY_FIELDS = {"linux": {"image", "volumes"}, "windows": {"edition", "setup_key"}}
 PROVIDERS = {"linux": {"hyperv", "libvirt"}, "windows": {"hyperv"}}
 SECURE_BOOT = {"linux": "MicrosoftUEFICertificateAuthority", "windows": "MicrosoftWindows"}
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
+SETUP_KEY = re.compile(r"([A-Z0-9]{5}-){4}[A-Z0-9]{5}")
 DIGEST_REFERENCE = re.compile(r"[\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 # Vagrant boxes name architectures as Go does.
@@ -119,7 +121,7 @@ class Box:
         family = self.spec.get("family")
         if family not in PROVIDERS:
             return [f"family must be one of {', '.join(PROVIDERS)}"]
-        wanted = FIELDS | (LINUX_FIELDS if family == "linux" else set())
+        wanted = FIELDS | FAMILY_FIELDS[family]
         found += [f"{key} is missing" for key in sorted(wanted - self.spec.keys())]
         found += [f"{key} is not a known setting" for key in sorted(self.spec.keys() - wanted)]
         if found:
@@ -137,6 +139,8 @@ class Box:
             found.append("publish must be true or false")
         elif self.spec["publish"] and family == "windows":
             found.append("a Windows box cannot be published: its licence does not allow it")
+        if family == "windows" and self.spec["setup_key"] and not SETUP_KEY.fullmatch(str(self.spec["setup_key"])):
+            found.append("setup_key must be five groups of five, or empty")
         return found
 
 
@@ -275,6 +279,24 @@ def fill(template: Path, box: Box, **extra: object) -> str:
     if template.suffix == ".xml":
         values = {key: escape(str(value)) for key, value in values.items()}
     return Template(template.read_text(encoding="utf-8")).substitute(values)
+
+
+def answers(box: Box, computer_name: str) -> str:
+    """The answer file that installs Windows on the build VM."""
+    environment = Environment(loader=FileSystemLoader(PACKAGING), undefined=StrictUndefined, trim_blocks=True, keep_trailing_newline=True, autoescape=True)
+    return environment.get_template("autounattend.xml.j2").render(
+        computer_name=computer_name,
+        edition=box.edition,
+        setup_key=box.setup_key,
+        server=str(box.edition).startswith("Windows Server"),
+    )
+
+
+def command_answers(args: argparse.Namespace) -> None:
+    box = Box.load(args.box)
+    if box.family != "windows":
+        raise Failure(f"{box.name} is not a Windows box")
+    Path(args.file).write_text(answers(box, args.computer_name), encoding="utf-8")
 
 
 def record(box: Box) -> dict:
@@ -471,6 +493,9 @@ def main() -> int:
     render = add("render", command_render, "Write the variables Packer and the playbooks read.")
     render.add_argument("--workdir", required=True)
     render.add_argument("--ssh-key")
+    answer = add("answers", command_answers, "Write the answer file that installs a Windows box's build VM.")
+    answer.add_argument("file")
+    answer.add_argument("--computer-name", required=True)
     add("package", command_package, "Pack the built disk as a box for each provider.")
     metadata = add("metadata", command_metadata, "Write everything in a box except its disk.")
     metadata.add_argument("--provider", required=True)

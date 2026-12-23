@@ -12,7 +12,7 @@ Here the box files go in GitHub releases and the catalogues on GitHub Pages.
 |---|---|---|
 | `libre-devops/el9` | Yes | It is built from AlmaLinux OS 9 packages. [AlmaLinux's trademark policy](https://almalinux.org/p/the-almalinux-os-trademark-usage-policy/) does not let a modified image go out under its name, so the box has a neutral one. It is not an AlmaLinux OS release, and the AlmaLinux OS Foundation has no part in it. |
 | `libre-devops/ubuntu-24.04` | No | [Canonical's policy](https://canonical.com/legal/intellectual-property-policy) requires its approval for a modified image that uses the Ubuntu name. |
-| `libre-devops/windows-11` | Never | Windows cannot be redistributed. [Build it yourself](./windows-11.md). |
+| `libre-devops/windows-11`, `libre-devops/windows-server-2025` | Never | Windows cannot be redistributed. [Build them yourself](./windows.md). |
 
 Building any of them for yourself is fine.
 
@@ -58,6 +58,6 @@ That writes `output/el9/el9.json`, which names each provider's file under the ad
 | The server must | Why |
 |---|---|
 | Serve the catalogue as `application/json` | Vagrant takes anything else for a box file. GitHub's raw file view serves `text/plain`, so it does not work. |
-| Take files of 1 to 2 GB | That is the size of a Linux box. The Windows one is about 23 GB. |
+| Take files of 1 to 2 GB | That is the size of a Linux box. A Windows one is 19 to 23 GB. |
 
 To keep older versions available, add each new entry to the catalogue's `versions` list and leave the old files in place.

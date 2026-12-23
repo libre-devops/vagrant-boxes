@@ -14,7 +14,7 @@
 set -euo pipefail
 
 box=${1:?usage: build-windows.sh <box>}
-iso=${WINDOWS_ISO:?set WINDOWS_ISO to the Windows path of a Windows 11 ISO}
+iso=${WINDOWS_ISO:?set WINDOWS_ISO to the Windows path of the installation ISO}
 
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 export PATH="$repo/.venv/bin:$PATH"
@@ -26,10 +26,10 @@ source "$repo/scripts/host.sh"
 	exit 2
 }
 
-vm=ldo-build-w11
+vm=ldo-build-win
 version=$("${boxes[@]}" get "$box" version)
 mkdir -p -- "$folder/work"
-cp -- "$repo/boxes/$box/files/autounattend.xml" "$folder/work/"
+"${boxes[@]}" answers "$box" "$folder/work/autounattend.xml" --computer-name "$vm"
 
 workdir=$(mktemp -d)
 cleanup() {

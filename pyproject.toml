@@ -10,6 +10,8 @@ dependencies = []
 dev = [
   "ansible-core>=2.21,<2.23",
   "ansible-lint>=26.10,<27",
+  # Fills in the Windows answer file.
+  "jinja2>=3.1,<4",
   "pytest>=9,<10",
   # Checks a running box.
   "pytest-testinfra>=10.2,<12",

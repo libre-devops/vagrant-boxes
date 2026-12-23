@@ -13,7 +13,7 @@
     scripts/build-windows.sh runs this; it is not meant to be run by hand.
 
 .EXAMPLE
-    .\New-BoxVm.ps1 -Name ldo-build-w11 -IsoPath C:\ISOs\Win11.iso -AnswerFile .\autounattend.xml -WorkFolder C:\box-build
+    .\New-BoxVm.ps1 -Name ldo-build-win -IsoPath C:\ISOs\Win11.iso -AnswerFile .\autounattend.xml -WorkFolder C:\box-build
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -31,11 +31,6 @@ param(
 
     [Parameter(Mandatory)]
     [string] $WorkFolder,
-
-    [string] $Edition = 'Windows 11 Pro',
-
-    # Microsoft's published generic key for Windows 11 Pro. It chooses the edition and does not activate.
-    [string] $ProductKey = 'VK7JG-NPHTM-C97JM-9MPGT-3V66T',
 
     [string] $SwitchName = 'Default Switch',
 
@@ -123,9 +118,7 @@ $answerFolder = Join-Path $WorkFolder 'answer'
 $answerIso = Join-Path $WorkFolder 'answer.iso'
 $disk = Join-Path $WorkFolder "$Name.vhdx"
 New-Item -ItemType Directory -Force -Path $answerFolder | Out-Null
-$answer = Get-Content -Raw -LiteralPath $AnswerFile
-$answer = $answer.Replace('{{ComputerName}}', $Name).Replace('{{Edition}}', $Edition).Replace('{{ProductKey}}', $ProductKey)
-Set-Content -Path (Join-Path $answerFolder 'autounattend.xml') -Value $answer -Encoding UTF8
+Copy-Item -LiteralPath $AnswerFile -Destination (Join-Path $answerFolder 'autounattend.xml')
 Export-FolderToIso -Folder $answerFolder -Path $answerIso -Label 'ANSWER'
 
 Write-Step "Making the VM: $Processors processors, $MemoryGB GB, a $DiskGB GB disk"
