@@ -23,7 +23,7 @@ One command does the build: it installs Windows on a new VM, installs every upda
 | WSL 2 | With [uv](https://docs.astral.sh/uv/), [just](https://github.com/casey/just) and git. Ansible runs here. |
 | Windows 11 installation media | The x64 disk image (ISO) from [Microsoft](https://www.microsoft.com/software-download/windows11). It must include Windows 11 Pro. |
 | Memory and processors | 8 GB and 8 processors while it builds. |
-| Disk | About 60 GB free while it builds. The box file is about 20 GB. |
+| Disk | About 60 GB free while it builds, and 25 GB for Vagrant's own copy. The box file is about 23 GB. |
 
 To turn Hyper-V on and join the group, run this in an elevated PowerShell, then restart Windows:
 
@@ -70,7 +70,7 @@ Add-LocalGroupMember -Group 'Hyper-V Administrators' -Member "$env:USERDOMAIN\$e
 | Configure | Ansible runs [`libre_devops.vagrant_box_windows`](https://github.com/libre-devops/ansible-role-vagrant-box-windows) from WSL: updates, OpenSSH, the answers for each VM's first boot, clean-up, then Sysprep. |
 | Pack | [`Save-BoxVm.ps1`](../scripts/windows/Save-BoxVm.ps1) compacts the disk and packs the box. |
 
-The box, its SHA-256 and the working files are under `%USERPROFILE%\HyperV\vagrant-boxes`. Set `BOX_BUILD_FOLDER` to another Windows path to use a different drive. The build VM, its disk and the copy of the answer file are removed at the end, pass or fail.
+The box, its SHA-256 and the working files are under `%USERPROFILE%\HyperV\vagrant-boxes`. Set `BOX_BUILD_FOLDER` to another Windows path to use a different drive. The build VM, its disk and the copy of the answer file are removed at the end, pass or fail. Expect one to two hours, most of it Windows Update.
 
 ## Use it
 
@@ -129,7 +129,7 @@ WINDOWS_ISO='C:\ISOs\Win11.iso' just build windows-11
 just add windows-11
 ```
 
-Existing VMs keep using the version they were made from. Destroy them, then `vagrant box prune` removes the old version and frees about 20 GB.
+Existing VMs keep using the version they were made from. Destroy them, then `vagrant box prune` removes the old version and frees about 23 GB.
 
 ## Change it
 
