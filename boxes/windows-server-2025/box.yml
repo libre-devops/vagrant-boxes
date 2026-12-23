@@ -10,8 +10,8 @@ description: Windows Server 2025 Standard with the desktop, patched and generali
 family: windows
 providers: [hyperv]
 
-# The edition's name on the ISO. An evaluation edition takes no setup key.
-edition: Windows Server 2025 Standard Evaluation (Desktop Experience)
+# The edition's name on the ISO: SERVERSTANDARDCORE is the one without the desktop. An evaluation ISO takes no setup key.
+edition: Windows Server 2025 SERVERSTANDARD
 setup_key: ""
 
 # Defaults a Vagrantfile can change.

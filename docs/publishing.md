@@ -12,7 +12,7 @@ Here the box files go in GitHub releases and the catalogues on GitHub Pages.
 |---|---|---|
 | `libre-devops/el9` | Yes | It is built from AlmaLinux OS 9 packages. [AlmaLinux's trademark policy](https://almalinux.org/p/the-almalinux-os-trademark-usage-policy/) does not let a modified image go out under its name, so the box has a neutral one. It is not an AlmaLinux OS release, and the AlmaLinux OS Foundation has no part in it. |
 | `libre-devops/ubuntu-24.04` | No | [Canonical's policy](https://canonical.com/legal/intellectual-property-policy) requires its approval for a modified image that uses the Ubuntu name. |
-| `libre-devops/windows-11` | Never | Windows cannot be redistributed. [Build it yourself](./windows-11.md). |
+| `libre-devops/windows-11`, `libre-devops/windows-server-2025` | Never | Windows cannot be redistributed. [Build them yourself](./windows.md). |
 
 Building any of them for yourself is fine.
 

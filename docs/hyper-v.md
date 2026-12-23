@@ -32,14 +32,14 @@ Get-NetIPInterface -AddressFamily IPv4 |
     Set-NetIPInterface -Forwarding Enabled
 ```
 
-Windows forgets the setting when it restarts. The Windows box's build needs it, because Ansible runs in WSL and configures the VM over WinRM. The Linux boxes do not.
+Windows forgets the setting when it restarts. The Windows boxes' build needs it, because Ansible runs in WSL and configures the VM over WinRM. The Linux boxes do not.
 
 ## Disk space
 
 | What | Where | Size |
 |---|---|---|
 | A Linux box, unpacked | `%USERPROFILE%\.vagrant.d\boxes` | about 3 GB |
-| The Windows box, unpacked | the same folder | about 23 GB |
+| A Windows box, unpacked | the same folder | about 23 GB |
 | A VM | `.vagrant` beside its Vagrantfile | what it writes: VMs are linked clones of the box |
 
 A linked clone reads the box's own disk, so do not remove a box version while a VM made from it exists. Add a newer version beside it, destroy the old VMs, then run `vagrant box prune`.

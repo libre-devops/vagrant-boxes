@@ -9,7 +9,7 @@
 
 # Vagrant boxes
 
-Vagrant boxes for Hyper-V and libvirt. The Linux boxes are the CIS-hardened golden images from [packer-images](https://github.com/libre-devops/packer-images) with a thin layer on top that changes only what Vagrant needs, and they run the tools from [container-images](https://github.com/libre-devops/container-images) in podman. The Windows 11 box is built from your own installation media.
+Vagrant boxes for Hyper-V and libvirt. The Linux boxes are the CIS-hardened golden images from [packer-images](https://github.com/libre-devops/packer-images) with a thin layer on top that changes only what Vagrant needs, and they run the tools from [container-images](https://github.com/libre-devops/container-images) in podman. The Windows boxes are built from your own installation media.
 
 [![CI](https://github.com/libre-devops/vagrant-boxes/actions/workflows/ci.yml/badge.svg)](https://github.com/libre-devops/vagrant-boxes/actions/workflows/ci.yml)
 [![el9](https://github.com/libre-devops/vagrant-boxes/actions/workflows/el9.yml/badge.svg)](https://github.com/libre-devops/vagrant-boxes/actions/workflows/el9.yml)
@@ -24,11 +24,12 @@ Vagrant boxes for Hyper-V and libvirt. The Linux boxes are the CIS-hardened gold
 |---|---|---|---|
 | `libre-devops/el9` | 1.0.0 | `hyperv`, `libvirt` | packer-images' [`rhel-9`](https://github.com/libre-devops/packer-images/tree/main/images/rhel-9): Enterprise Linux 9 built from AlmaLinux OS 9 packages, CIS Level 1 Server, with podman |
 | `libre-devops/ubuntu-24.04` | 1.0.0 | `hyperv`, `libvirt` | packer-images' [`ubuntu-24.04`](https://github.com/libre-devops/packer-images/tree/main/images/ubuntu-24.04): Ubuntu 24.04 LTS, CIS Level 1 Server, with podman |
-| `libre-devops/windows-11` | 1.0.0 | `hyperv` | Windows 11 Pro with every update, WinRM and OpenSSH. Built locally only: see [`docs/windows-11.md`](./docs/windows-11.md) |
+| `libre-devops/windows-11` | 1.0.0 | `hyperv` | Windows 11 Pro with every update, WinRM and OpenSSH. Built locally only: see [`docs/windows.md`](./docs/windows.md) |
+| `libre-devops/windows-server-2025` | 1.0.0 | `hyperv` | Windows Server 2025 Standard with the desktop, every update, WinRM and OpenSSH. Built locally only: see [`docs/windows.md`](./docs/windows.md) |
 
 Every box is a generation 2 (UEFI) VM with Secure Boot on Hyper-V, 4 GB of memory and 2 processors. A Vagrantfile can change all of them.
 
-You build the boxes yourself. HashiCorp's box registry, HCP Vagrant, closes on 31 December 2026, and this repository does not depend on it: [`docs/publishing.md`](./docs/publishing.md) says how a box is published without it.
+`libre-devops/el9` is [published](https://libre-devops.github.io/vagrant-boxes/), from GitHub releases rather than HashiCorp's registry, which closes on 31 December 2026. You build the others yourself: [`docs/publishing.md`](./docs/publishing.md) says why.
 
 ## Contents
 
@@ -41,6 +42,18 @@ You build the boxes yourself. HashiCorp's box registry, HCP Vagrant, closes on 3
 - [Repository layout](#repository-layout)
 
 ## Quick start
+
+Use the published box in a Vagrantfile, on Hyper-V or libvirt:
+
+```ruby
+Vagrant.configure("2") do |config|
+  config.vm.box = "libre-devops/el9"
+  config.vm.box_url = "https://libre-devops.github.io/vagrant-boxes/el9.json"
+  config.vm.hostname = "web"
+end
+```
+
+### Build a box
 
 You need Linux, or WSL 2 on Windows, with [uv](https://docs.astral.sh/uv/), [just](https://github.com/casey/just) and git. A build needs KVM and about 25 GB of disk.
 
@@ -63,16 +76,9 @@ just catalogue el9
 vagrant box add output/el9/el9.json --provider libvirt
 ```
 
-Use it like any other:
+A box you added yourself needs no `config.vm.box_url`.
 
-```ruby
-Vagrant.configure("2") do |config|
-  config.vm.box = "libre-devops/el9"
-  config.vm.hostname = "web"
-end
-```
-
-The Windows box has [a guide of its own](./docs/windows-11.md): what you need, building it, using it and keeping it up to date.
+The Windows boxes have [a guide of their own](./docs/windows.md): what you need, building them, using them and keeping them up to date.
 
 [`docs/hyper-v.md`](./docs/hyper-v.md) covers Hyper-V: permissions, switches, disk space and reaching a VM from WSL. [`docs/libvirt.md`](./docs/libvirt.md) covers libvirt and its UEFI firmware.
 
