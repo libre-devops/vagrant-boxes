@@ -58,6 +58,6 @@ That writes `output/el9/el9.json`, which names each provider's file under the ad
 | The server must | Why |
 |---|---|
 | Serve the catalogue as `application/json` | Vagrant takes anything else for a box file. GitHub's raw file view serves `text/plain`, so it does not work. |
-| Take files of 1 to 2 GB | That is the size of a Linux box. The Windows one is about 23 GB. |
+| Take files of 1 to 2 GB | That is the size of a Linux box. A Windows one is 19 to 23 GB. |
 
 To keep older versions available, add each new entry to the catalogue's `versions` list and leave the old files in place.

@@ -29,7 +29,7 @@ One command does the build: it installs Windows on a new VM, installs every upda
 | WSL 2 | With [uv](https://docs.astral.sh/uv/), [just](https://github.com/casey/just) and git. Ansible runs here. |
 | Installation media | The ISO from the table above. |
 | Memory and processors | 8 GB and 8 processors while it builds. |
-| Disk | About 60 GB free while it builds, and 25 GB for Vagrant's own copy. The box file is about 23 GB. |
+| Disk | About 60 GB free while it builds, and as much as the box file for Vagrant's own copy. The file is about 23 GB for Windows 11 and 19 GB for Windows Server. |
 
 To turn Hyper-V on and join the group, run this in an elevated PowerShell, then restart Windows:
 
@@ -108,7 +108,7 @@ end
 | `vmconnect localhost win11-dev` | Opens its console. Sign in as `vagrant`, password `vagrant`. |
 | `vagrant destroy` | Removes the VM. The box stays. |
 
-The first `vagrant up` finishes Windows' setup, so it takes about four minutes. Vagrant connects once Windows has signed `vagrant` in by itself, which it does that one time only.
+The first `vagrant up` finishes Windows' setup, so it takes three to four minutes. Vagrant connects once Windows has signed `vagrant` in by itself, which it does that one time only.
 
 Shell provisioners run elevated.
 
@@ -128,6 +128,18 @@ The boxes have no virtual TPM. Features that need one, such as BitLocker with a 
 
 Their password is published. Keep the VMs on a private switch, and do not forward ports to them.
 
+## Windows Server: evaluation and licensed media
+
+The box is built from Microsoft's evaluation media. A new VM has 10 days to activate over the internet, which gives it 180 days. To activate it on the first `vagrant up`:
+
+```ruby
+config.vm.provision "shell", inline: "cscript.exe //nologo C:/Windows/System32/slmgr.vbs /ato"
+```
+
+An evaluation VM is for testing. When its time is up, destroy it and make a new one.
+
+To build from licensed media instead, put [Microsoft's setup key for Windows Server 2025 Standard](https://learn.microsoft.com/windows-server/get-started/kms-client-activation-keys) in `setup_key` in [`box.yml`](../boxes/windows-server-2025/box.yml), and give the build that ISO. If Setup stops to ask which edition to install, `edition` there does not match the name on your ISO. Only the evaluation media, and only the edition with the desktop, has been tested.
+
 ## Keep it up to date
 
 Rebuild the box when its updates are too old to be useful, for example each month. Raise `version` in its `box.yml` first, and its row in the README and entry in the changelog, so Vagrant keeps the two apart. Then:
@@ -137,7 +149,7 @@ WINDOWS_ISO='C:\ISOs\Win11.iso' just build windows-11
 just add windows-11
 ```
 
-Existing VMs keep using the version they were made from. Destroy them, then `vagrant box prune` removes the old version and frees about 23 GB.
+Existing VMs keep using the version they were made from. Destroy them, then `vagrant box prune` removes the old version and frees its space.
 
 ## Change it
 
