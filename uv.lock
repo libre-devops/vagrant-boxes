@@ -1116,6 +1116,7 @@ dev = [
     { name = "ansible-core", version = "2.21.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
     { name = "ansible-core", version = "2.22.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
     { name = "ansible-lint" },
+    { name = "jinja2" },
     { name = "pytest" },
     { name = "pytest-testinfra" },
     { name = "pywinrm" },
@@ -1131,6 +1132,7 @@ dev = [
 dev = [
     { name = "ansible-core", specifier = ">=2.21,<2.23" },
     { name = "ansible-lint", specifier = ">=26.10,<27" },
+    { name = "jinja2", specifier = ">=3.1,<4" },
     { name = "pytest", specifier = ">=9,<10" },
     { name = "pytest-testinfra", specifier = ">=10.2,<12" },
     { name = "pywinrm", specifier = ">=0.5,<1" },

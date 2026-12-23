@@ -1,7 +1,7 @@
 ---
 # Windows 11 Pro, patched and generalised.
 #
-# Built on a Hyper-V host from your own Windows ISO: see docs/windows-11.md. packer-images has no Windows image yet; when it does, this box
+# Built on a Hyper-V host from your own Windows ISO: see docs/windows.md. packer-images has no Windows image yet; when it does, this box
 # can become a layer on it like the Linux ones.
 
 name: windows-11
@@ -10,6 +10,10 @@ version: 1.0.0
 description: Windows 11 Pro, patched and generalised, with WinRM and OpenSSH
 family: windows
 providers: [hyperv]
+
+# The edition's name on the ISO, and Microsoft's published generic key for it, which chooses the edition and does not activate.
+edition: Windows 11 Pro
+setup_key: VK7JG-NPHTM-C97JM-9MPGT-3V66T
 
 # Defaults a Vagrantfile can change.
 memory: 4096

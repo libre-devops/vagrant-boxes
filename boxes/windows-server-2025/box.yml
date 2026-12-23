@@ -1,0 +1,23 @@
+---
+# Windows Server 2025 Standard with the desktop, patched and generalised.
+#
+# Built like windows-11, from Microsoft's evaluation ISO or your own: see docs/windows.md.
+
+name: windows-server-2025
+box: libre-devops/windows-server-2025
+version: 1.0.0
+description: Windows Server 2025 Standard with the desktop, patched and generalised, with WinRM and OpenSSH
+family: windows
+providers: [hyperv]
+
+# The edition's name on the ISO. An evaluation edition takes no setup key.
+edition: Windows Server 2025 Standard Evaluation (Desktop Experience)
+setup_key: ""
+
+# Defaults a Vagrantfile can change.
+memory: 4096
+cpus: 2
+disk_gb: 100
+
+# Windows cannot be redistributed.
+publish: false

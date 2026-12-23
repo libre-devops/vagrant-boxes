@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Installs Windows 11 unattended on the build VM (generation 2, Secure Boot, no virtual TPM).
-  New-BoxVm.ps1 fills in the values in double braces and writes the result to a small ISO as
+  Installs Windows unattended on the build VM (generation 2, Secure Boot, no virtual TPM).
+  scripts/boxes.py fills it in from box.yml, and New-BoxVm.ps1 writes the result to a small ISO as
   autounattend.xml, which Setup finds on the second DVD drive.
 -->
 <unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
@@ -16,6 +16,7 @@
       <UserLocale>en-GB</UserLocale>
     </component>
     <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+{% if not server %}
       <!-- The VM has no virtual TPM (one would add Hyper-V guardian certificates to the host), so
            Setup is told not to check for one: Microsoft's LabConfig switch, read before the check. -->
       <RunSynchronous>
@@ -24,6 +25,7 @@
           <Path>reg add HKLM\SYSTEM\Setup\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1 /f</Path>
         </RunSynchronousCommand>
       </RunSynchronous>
+{% endif %}
       <DiskConfiguration>
         <Disk wcm:action="add">
           <DiskID>0</DiskID>
@@ -67,7 +69,7 @@
           <InstallFrom>
             <MetaData wcm:action="add">
               <Key>/IMAGE/NAME</Key>
-              <Value>{{Edition}}</Value>
+              <Value>{{ edition }}</Value>
             </MetaData>
           </InstallFrom>
           <InstallTo>
@@ -78,17 +80,19 @@
       </ImageInstall>
       <UserData>
         <AcceptEula>true</AcceptEula>
+{% if setup_key %}
         <!-- Microsoft's published generic key for the edition: it chooses the edition and does not activate. -->
         <ProductKey>
-          <Key>{{ProductKey}}</Key>
+          <Key>{{ setup_key }}</Key>
           <WillShowUI>OnError</WillShowUI>
         </ProductKey>
+{% endif %}
       </UserData>
     </component>
   </settings>
   <settings pass="specialize">
     <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-      <ComputerName>{{ComputerName}}</ComputerName>
+      <ComputerName>{{ computer_name }}</ComputerName>
       <TimeZone>GMT Standard Time</TimeZone>
     </component>
   </settings>
@@ -108,6 +112,13 @@
         <ProtectYourPC>3</ProtectYourPC>
       </OOBE>
       <UserAccounts>
+{% if server %}
+        <!-- Without it, Windows Server stops to ask for one. -->
+        <AdministratorPassword>
+          <Value>vagrant</Value>
+          <PlainText>true</PlainText>
+        </AdministratorPassword>
+{% endif %}
         <LocalAccounts>
           <LocalAccount wcm:action="add">
             <Name>vagrant</Name>

@@ -30,8 +30,11 @@ WINDOWS = {key: value for key, value in LINUX.items() if key not in ("image", "v
     "box": "libre-devops/test-windows",
     "family": "windows",
     "providers": ["hyperv"],
+    "edition": "Windows 11 Pro",
+    "setup_key": "AAAAA-BBBBB-CCCCC-DDDDD-EEEEE",
     "publish": False,
 }
+SERVER = WINDOWS | {"edition": "Windows Server 2025 <Test>", "setup_key": ""}
 
 
 @pytest.fixture
@@ -84,6 +87,24 @@ def test_windows_needs_no_golden_image():
 def test_a_windows_box_cannot_be_published():
     found = boxes.Box("test-windows", WINDOWS | {"publish": True}).problems()
     assert any("licence" in item for item in found), found
+
+
+def test_a_setup_key_that_is_not_one_is_refused():
+    found = boxes.Box("test-windows", WINDOWS | {"setup_key": "secret"}).problems()
+    assert any("setup_key" in item for item in found), found
+
+
+@pytest.mark.parametrize("spec", [WINDOWS, SERVER])
+def test_windows_is_installed_with_the_boxs_edition_and_no_questions(spec):
+    ns = {"u": "urn:schemas-microsoft-com:unattend"}
+    server = spec is SERVER
+    root = ET.fromstring(boxes.answers(boxes.Box("test-windows", spec), "build-vm").encode())
+    assert root.findtext(".//u:MetaData/u:Value", namespaces=ns) == spec["edition"]
+    assert root.findtext(".//u:ComputerName", namespaces=ns) == "build-vm"
+    # An evaluation edition refuses a key, and only Windows 11 looks for a TPM.
+    assert root.findtext(".//u:ProductKey/u:Key", namespaces=ns) == (None if server else spec["setup_key"])
+    assert (root.find(".//u:RunSynchronous", ns) is None) is server
+    assert (root.find(".//u:AdministratorPassword", ns) is not None) is server
 
 
 @pytest.mark.parametrize(("make", "template"), [("linux", "MicrosoftUEFICertificateAuthority"), ("windows", "MicrosoftWindows")])
