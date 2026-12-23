@@ -47,8 +47,8 @@ A linked clone reads the box's own disk, so do not remove a box version while a 
 ## Testing a box
 
 ```bash
-just add almalinux-9          # from WSL
-just test-hyperv almalinux-9
+just add el9            # from WSL
+just test-hyperv el9
 ```
 
 The test runs in a folder of its own under `%USERPROFILE%\HyperV\vagrant-boxes`, or under `BOX_BUILD_FOLDER` if you set it to a Windows path. It destroys its VMs at the end, pass or fail.

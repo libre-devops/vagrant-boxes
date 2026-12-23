@@ -10,7 +10,7 @@
     VM comes back after a reload, and a second VM from the same box has an identity of its own.
 
 .EXAMPLE
-    .\Test-Box.ps1 -Name libre-devops/almalinux-9 -Version 1.0.0 -Family linux
+    .\Test-Box.ps1 -Name libre-devops/el9 -Version 1.0.0 -Family linux
 #>
 [CmdletBinding()]
 param(

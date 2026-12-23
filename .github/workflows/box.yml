@@ -10,7 +10,7 @@ on:
   workflow_call:
     inputs:
       box:
-        description: The folder under boxes/, for example almalinux-9.
+        description: The folder under boxes/, for example el9.
         type: string
         required: true
       keep:

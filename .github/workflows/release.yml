@@ -1,7 +1,7 @@
 ---
 name: Release
 
-# Publishes a box, by hand from main: `just release almalinux-9`. It is built and tested again here,
+# Publishes a box, by hand from main: `just release el9`. It is built and tested again here,
 # its files go in a GitHub release tagged <box>-<version>, and its catalogue on GitHub Pages, where
 # Vagrant reads it. Run it with no box to make the catalogues again from the releases there are, for
 # example after deleting one.
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       box:
-        description: The folder under boxes/, for example almalinux-9. Leave empty to update only the catalogues.
+        description: The folder under boxes/, for example el9. Leave empty to update only the catalogues.
         type: string
         default: ""
 

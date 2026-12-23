@@ -59,38 +59,38 @@ validate: deps
     {{ boxes }} validate
     scripts/validate.sh
 
-# Build a box: just build almalinux-9. A Windows box builds on this machine's Hyper-V, from WSL: WINDOWS_ISO='C:\path\Win11.iso' just build windows-11
+# Build a box: just build el9. A Windows box builds on this machine's Hyper-V, from WSL: WINDOWS_ISO='C:\path\Win11.iso' just build windows-11
 build box: deps
     if [[ $({{ boxes }} get '{{ box }}' family) == windows ]]; then scripts/build-windows.sh '{{ box }}'; else scripts/build.sh '{{ box }}'; fi
 
-# Pack a built Linux box for each provider, each with its SHA-256: just package almalinux-9
+# Pack a built Linux box for each provider, each with its SHA-256: just package el9
 package box:
     {{ boxes }} package '{{ box }}'
 
-# Start a packed Linux box under QEMU, sign in as Vagrant does and check it: just test almalinux-9
+# Start a packed Linux box under QEMU, sign in as Vagrant does and check it: just test el9
 test box: deps
     scripts/test.sh '{{ box }}'
 
 # Build, pack and test a Linux box.
 all box: (build box) (package box) (test box)
 
-# Write a box's catalogue, which `vagrant box add` takes. Give the address the box files will be served from, or nothing for this machine: just catalogue almalinux-9
+# Write a box's catalogue, which `vagrant box add` takes. Give the address the box files will be served from, or nothing for this machine: just catalogue el9
 catalogue box base_url="":
     {{ boxes }} catalogue '{{ box }}' --base-url '{{ base_url }}'
 
-# Bring a packed Linux box up with Vagrant on libvirt, in a container that has both, check it and destroy it: just test-libvirt almalinux-9
+# Bring a packed Linux box up with Vagrant on libvirt, in a container that has both, check it and destroy it: just test-libvirt el9
 test-libvirt box: deps
     scripts/test-libvirt.sh '{{ box }}'
 
-# From WSL, add a box to Vagrant on Windows, with its version: just add almalinux-9
+# From WSL, add a box to Vagrant on Windows, with its version: just add el9
 add box: deps
     scripts/add.sh '{{ box }}'
 
-# From WSL, bring a box up on Hyper-V with Vagrant, check it and destroy it: just test-hyperv almalinux-9
+# From WSL, bring a box up on Hyper-V with Vagrant, check it and destroy it: just test-hyperv el9
 test-hyperv box: deps
     scripts/test-hyperv.sh '{{ box }}'
 
-# Publish a box from main: CI builds and tests it again, makes its GitHub release and updates the catalogues: just release almalinux-9
+# Publish a box from main: CI builds and tests it again, makes its GitHub release and updates the catalogues: just release el9
 release box:
     {{ boxes }} release-tag '{{ box }}'
     gh workflow run release.yml --repo libre-devops/vagrant-boxes --ref main -f 'box={{ box }}'
@@ -107,7 +107,7 @@ publish box:
 site:
     scripts/site.sh
 
-# Check that a published box can be downloaded: just check-site almalinux-9 https://libre-devops.github.io/vagrant-boxes
+# Check that a published box can be downloaded: just check-site el9 https://libre-devops.github.io/vagrant-boxes
 check-site box address:
     scripts/retry.sh 10 15 {{ boxes }} check-site '{{ box }}' '{{ address }}'
 
@@ -121,6 +121,6 @@ diagrams:
 secrets: tools
     gitleaks git --redact --verbose .
 
-# Delete build output, or one box's: just clean almalinux-9
+# Delete build output, or one box's: just clean el9
 clean box="":
     rm -rf -- 'output/{{ box }}'

@@ -29,7 +29,7 @@ If Vagrant waits for the machine's address until it gives up, look at the VM's c
 ## Testing a box
 
 ```bash
-just test-libvirt almalinux-9
+just test-libvirt el9
 ```
 
 The test starts two VMs with Vagrant and libvirt in a container, so it needs podman and KVM, and installs nothing on your machine. It also runs in CI.

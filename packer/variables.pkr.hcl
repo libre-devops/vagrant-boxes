@@ -4,7 +4,7 @@
 
 variable "box_name" {
   type        = string
-  description = "The box's folder under boxes/, such as almalinux-9."
+  description = "The box's folder under boxes/, such as el9."
 }
 
 variable "golden_image" {

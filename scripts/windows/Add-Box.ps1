@@ -15,7 +15,7 @@
     Where to write the catalogue.
 
 .EXAMPLE
-    .\Add-Box.ps1 -BoxFile C:\boxes\almalinux-9-1.0.0-hyperv-amd64.box -Name libre-devops/almalinux-9 -Version 1.0.0 -CatalogueFile C:\boxes\almalinux-9.json
+    .\Add-Box.ps1 -BoxFile C:\boxes\el9-1.0.0-hyperv-amd64.box -Name libre-devops/el9 -Version 1.0.0 -CatalogueFile C:\boxes\el9.json
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(

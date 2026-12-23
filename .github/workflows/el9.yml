@@ -1,5 +1,5 @@
 ---
-name: almalinux-9
+name: el9
 
 # This box's pipeline: on a change to anything it is built from, weekly so it picks up security
 # updates, and by hand.
@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     paths: &paths
-      - boxes/almalinux-9/**
+      - boxes/el9/**
       - ansible/box.yml
       - ansible/setup.yml
       - packaging/**
@@ -23,7 +23,7 @@ on:
       - pyproject.toml
       - uv.lock
       - .github/workflows/box.yml
-      - .github/workflows/almalinux-9.yml
+      - .github/workflows/el9.yml
   pull_request:
     paths: *paths
   schedule:
@@ -33,7 +33,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: almalinux-9-${{ github.event.pull_request.number || github.ref }}
+  group: el9-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,4 +44,4 @@ jobs:
     # The self-repository form: always this commit's copy, never the checkout's.
     uses: $/.github/workflows/box.yml
     with:
-      box: almalinux-9
+      box: el9

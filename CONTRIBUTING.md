@@ -12,7 +12,7 @@ just lint              # yamllint, ansible-lint (production profile), shellcheck
 just lint-powershell   # PSScriptAnalyzer, in the Libre DevOps powershell image
 just unit              # unit tests of the tooling (scripts/boxes.py)
 just validate          # box definitions, pins, README rows, packer validate
-just all almalinux-9   # build, pack, start and check a box
+just all el9           # build, pack, start and check a box
 ```
 
 ## Rules

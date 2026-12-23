@@ -6,11 +6,11 @@ Here the box files go in GitHub releases and the catalogues on GitHub Pages.
 
 ## Which boxes are published
 
-None yet. `publish` in each `box.yml` says whether the release workflow may publish it.
+`publish` in each `box.yml` says whether the release workflow may publish it.
 
 | Box | Published | Why |
 |---|---|---|
-| `libre-devops/almalinux-9` | No | [AlmaLinux's trademark policy](https://almalinux.org/p/the-almalinux-os-trademark-usage-policy/) does not let a modified image go out under its name. |
+| `libre-devops/el9` | Yes | It is built from AlmaLinux OS 9 packages. [AlmaLinux's trademark policy](https://almalinux.org/p/the-almalinux-os-trademark-usage-policy/) does not let a modified image go out under its name, so the box has a neutral one. It is not an AlmaLinux OS release, and the AlmaLinux OS Foundation has no part in it. |
 | `libre-devops/ubuntu-24.04` | No | [Canonical's policy](https://canonical.com/legal/intellectual-property-policy) requires its approval for a modified image that uses the Ubuntu name. |
 | `libre-devops/windows-11` | Never | Windows cannot be redistributed. [Build it yourself](./windows-11.md). |
 
@@ -21,7 +21,7 @@ Building any of them for yourself is fine.
 Raise its version first: see [CONTRIBUTING](../CONTRIBUTING.md#release-a-box-version). Then, from a machine signed in to GitHub with `gh`:
 
 ```bash
-just release almalinux-9
+just release el9
 ```
 
 That starts the [release workflow](../.github/workflows/release.yml) on `main`, which:
@@ -36,8 +36,8 @@ That starts the [release workflow](../.github/workflows/release.yml) on `main`, 
 People then use:
 
 ```ruby
-config.vm.box = "libre-devops/almalinux-9"
-config.vm.box_url = "https://libre-devops.github.io/vagrant-boxes/almalinux-9.json"
+config.vm.box = "libre-devops/el9"
+config.vm.box_url = "https://libre-devops.github.io/vagrant-boxes/el9.json"
 ```
 
 `vagrant box outdated` and `vagrant box update` work, because the box remembers where its catalogue is.
@@ -49,11 +49,11 @@ A release file must be under 2 GiB. `just package` fails for a published box tha
 ## Host a box yourself
 
 ```bash
-just all almalinux-9
-just catalogue almalinux-9 https://boxes.example.com
+just all el9
+just catalogue el9 https://boxes.example.com
 ```
 
-That writes `output/almalinux-9/almalinux-9.json`, which names each provider's file under the address you give, with its SHA-256. Upload it with the `.box` files, and set `config.vm.box_url` to its address.
+That writes `output/el9/el9.json`, which names each provider's file under the address you give, with its SHA-256. Upload it with the `.box` files, and set `config.vm.box_url` to its address.
 
 | The server must | Why |
 |---|---|

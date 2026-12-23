@@ -50,7 +50,7 @@ def test_every_box_is_valid(name):
 
 
 def test_an_unknown_box_names_the_known_ones():
-    with pytest.raises(boxes.Failure, match="almalinux-9"):
+    with pytest.raises(boxes.Failure, match="el9"):
         boxes.Box.load("nope")
 
 

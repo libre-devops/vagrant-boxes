@@ -12,7 +12,7 @@
 Vagrant boxes for Hyper-V and libvirt. The Linux boxes are the CIS-hardened golden images from [packer-images](https://github.com/libre-devops/packer-images) with a thin layer on top that changes only what Vagrant needs, and they run the tools from [container-images](https://github.com/libre-devops/container-images) in podman. The Windows 11 box is built from your own installation media.
 
 [![CI](https://github.com/libre-devops/vagrant-boxes/actions/workflows/ci.yml/badge.svg)](https://github.com/libre-devops/vagrant-boxes/actions/workflows/ci.yml)
-[![almalinux-9](https://github.com/libre-devops/vagrant-boxes/actions/workflows/almalinux-9.yml/badge.svg)](https://github.com/libre-devops/vagrant-boxes/actions/workflows/almalinux-9.yml)
+[![el9](https://github.com/libre-devops/vagrant-boxes/actions/workflows/el9.yml/badge.svg)](https://github.com/libre-devops/vagrant-boxes/actions/workflows/el9.yml)
 [![ubuntu-24.04](https://github.com/libre-devops/vagrant-boxes/actions/workflows/ubuntu-24.04.yml/badge.svg)](https://github.com/libre-devops/vagrant-boxes/actions/workflows/ubuntu-24.04.yml)
 [![Licence](https://img.shields.io/github/license/libre-devops/vagrant-boxes)](./LICENSE)
 
@@ -22,7 +22,7 @@ Vagrant boxes for Hyper-V and libvirt. The Linux boxes are the CIS-hardened gold
 
 | Box | Version | Providers | What it is |
 |---|---|---|---|
-| `libre-devops/almalinux-9` | 1.0.0 | `hyperv`, `libvirt` | packer-images' [`rhel-9`](https://github.com/libre-devops/packer-images/tree/main/images/rhel-9): AlmaLinux 9, CIS Level 1 Server, with podman |
+| `libre-devops/el9` | 1.0.0 | `hyperv`, `libvirt` | packer-images' [`rhel-9`](https://github.com/libre-devops/packer-images/tree/main/images/rhel-9): Enterprise Linux 9 built from AlmaLinux OS 9 packages, CIS Level 1 Server, with podman |
 | `libre-devops/ubuntu-24.04` | 1.0.0 | `hyperv`, `libvirt` | packer-images' [`ubuntu-24.04`](https://github.com/libre-devops/packer-images/tree/main/images/ubuntu-24.04): Ubuntu 24.04 LTS, CIS Level 1 Server, with podman |
 | `libre-devops/windows-11` | 1.0.0 | `hyperv` | Windows 11 Pro with every update, WinRM and OpenSSH. Built locally only: see [`docs/windows-11.md`](./docs/windows-11.md) |
 
@@ -47,27 +47,27 @@ You need Linux, or WSL 2 on Windows, with [uv](https://docs.astral.sh/uv/), [jus
 ```bash
 git clone https://github.com/libre-devops/vagrant-boxes.git && cd vagrant-boxes
 just setup            # QEMU, UEFI firmware, KVM access and the pinned Packer, installed by Ansible
-just all almalinux-9  # build the golden image, make a box of it, start it and check it
+just all el9          # build the golden image, make a box of it, start it and check it
 ```
 
 Then add the box to Vagrant. On Windows, from WSL:
 
 ```bash
-just add almalinux-9
+just add el9
 ```
 
 On Linux:
 
 ```bash
-just catalogue almalinux-9
-vagrant box add output/almalinux-9/almalinux-9.json --provider libvirt
+just catalogue el9
+vagrant box add output/el9/el9.json --provider libvirt
 ```
 
 Use it like any other:
 
 ```ruby
 Vagrant.configure("2") do |config|
-  config.vm.box = "libre-devops/almalinux-9"
+  config.vm.box = "libre-devops/el9"
   config.vm.hostname = "web"
 end
 ```
