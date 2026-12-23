@@ -1,0 +1,47 @@
+---
+name: el9
+
+# This box's pipeline: on a change to anything it is built from, weekly so it picks up security
+# updates, and by hand.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - boxes/el9/**
+      - ansible/box.yml
+      - ansible/setup.yml
+      - packaging/**
+      - packer/**
+      - scripts/*.py
+      - scripts/*.sh
+      - tests/box/**
+      - tests/libvirt/**
+      - ansible.cfg
+      - requirements.yml
+      - versions.yml
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/box.yml
+      - .github/workflows/el9.yml
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: el9-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  box:
+    name: Box
+    permissions:
+      contents: read
+    # The self-repository form: always this commit's copy, never the checkout's.
+    uses: $/.github/workflows/box.yml
+    with:
+      box: el9

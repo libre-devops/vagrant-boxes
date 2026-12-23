@@ -1,0 +1,29 @@
+---
+# Enterprise Linux 9, built from AlmaLinux OS 9 packages and hardened to CIS Level 1 Server.
+#
+# The golden image is packer-images' rhel-9, whose QEMU target installs AlmaLinux 9: built from the
+# same sources as RHEL 9, with package repositories that work without a Red Hat subscription. The box
+# does not have AlmaLinux's name, because its trademark policy keeps that for unmodified images.
+
+name: el9
+box: libre-devops/el9
+version: 1.0.0
+description: Enterprise Linux 9 built from AlmaLinux OS 9 packages, hardened to CIS Level 1 Server, with podman
+family: linux
+image: rhel-9
+providers: [hyperv, libvirt]
+
+# Defaults a Vagrantfile can change.
+memory: 4096
+cpus: 2
+
+# The disk is larger than the golden image's 32 GB, so container images and packages fit. It is
+# dynamic: a box takes only what is written to it. Sizes not listed stay as the golden image has them.
+disk_gb: 64
+volumes:
+  home: 20g
+  var: 16g
+  var_tmp: 4g
+
+# Whether `just release` may publish it: see docs/publishing.md.
+publish: true

@@ -1,0 +1,47 @@
+---
+name: ubuntu-24.04
+
+# This box's pipeline: on a change to anything it is built from, weekly so it picks up security
+# updates, and by hand.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - boxes/ubuntu-24.04/**
+      - ansible/box.yml
+      - ansible/setup.yml
+      - packaging/**
+      - packer/**
+      - scripts/*.py
+      - scripts/*.sh
+      - tests/box/**
+      - tests/libvirt/**
+      - ansible.cfg
+      - requirements.yml
+      - versions.yml
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/box.yml
+      - .github/workflows/ubuntu-24.04.yml
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ubuntu-24.04-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  box:
+    name: Box
+    permissions:
+      contents: read
+    # The self-repository form: always this commit's copy, never the checkout's.
+    uses: $/.github/workflows/box.yml
+    with:
+      box: ubuntu-24.04

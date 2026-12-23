@@ -1,0 +1,20 @@
+---
+# Windows 11 Pro, patched and generalised.
+#
+# Built on a Hyper-V host from your own Windows ISO: see docs/windows-11.md. packer-images has no Windows image yet; when it does, this box
+# can become a layer on it like the Linux ones.
+
+name: windows-11
+box: libre-devops/windows-11
+version: 1.0.0
+description: Windows 11 Pro, patched and generalised, with WinRM and OpenSSH
+family: windows
+providers: [hyperv]
+
+# Defaults a Vagrantfile can change.
+memory: 4096
+cpus: 2
+disk_gb: 100
+
+# Windows cannot be redistributed.
+publish: false

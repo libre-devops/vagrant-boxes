@@ -1,0 +1,105 @@
+---
+name: Box
+
+# Reusable: build one Linux box, golden image first, then pack it, start it and check it. Each box
+# has its own workflow that calls this one, so every box has its own triggers and history, and the
+# steps are defined once. Every step is the just recipe a local run would use. The Windows box needs
+# a Hyper-V host and a Windows licence, so it has no pipeline.
+
+on:
+  workflow_call:
+    inputs:
+      box:
+        description: The folder under boxes/, for example el9.
+        type: string
+        required: true
+      keep:
+        description: Keep the packed box files for a day, for the release workflow to publish.
+        type: boolean
+        default: false
+
+permissions: {}
+
+env:
+  JUST_VERSION: 1.59.0
+
+jobs:
+  build:
+    name: Build and test (${{ inputs.box }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Enable KVM
+        # GitHub's Linux runners have /dev/kvm, but only root can open it.
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+
+      - name: Install just
+        run: uv tool install "rust-just==${JUST_VERSION}"
+
+      - name: Prepare the runner
+        env:
+          # The pinned tools' downloads are checked through GitHub's API; a token avoids the
+          # unauthenticated rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: just setup
+
+      - name: Build
+        env:
+          BOX: ${{ inputs.box }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PACKER_GITHUB_API_TOKEN: ${{ github.token }}
+        run: just build "$BOX"
+
+      - name: Pack
+        env:
+          BOX: ${{ inputs.box }}
+        run: just package "$BOX"
+
+      - name: Test
+        env:
+          BOX: ${{ inputs.box }}
+        run: just test "$BOX"
+
+      - name: Test with Vagrant on libvirt
+        env:
+          BOX: ${{ inputs.box }}
+        run: just test-libvirt "$BOX"
+
+      - name: Keep the build record and the test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.box }}-report
+          path: |
+            output/${{ inputs.box }}/*.sha256
+            output/${{ inputs.box }}/*.xml
+            output/${{ inputs.box }}/console.log
+            output/${{ inputs.box }}/disk/packer-manifest.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Keep the box files
+        if: inputs.keep
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.box }}-files
+          path: |
+            output/${{ inputs.box }}/*.box
+            output/${{ inputs.box }}/*.box.sha256
+          if-no-files-found: error
+          retention-days: 1
+          # They are compressed already.
+          compression-level: 0

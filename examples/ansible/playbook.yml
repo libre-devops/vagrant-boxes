@@ -1,0 +1,21 @@
+---
+- name: Serve a page
+  hosts: all
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        update_cache: true
+
+    - name: Write the page
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: "Served by {{ ansible_facts['hostname'] }}\n"
+        mode: "0644"
+
+    # The image's firewall lets SSH in and nothing else. The container has no ufw module.
+    - name: Let HTTP in
+      ansible.builtin.command: ufw allow 80/tcp
+      register: web_firewall
+      changed_when: "'added' in web_firewall.stdout"

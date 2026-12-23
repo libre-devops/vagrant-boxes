@@ -1,0 +1,25 @@
+# Vagrant with its libvirt provider and a libvirt of its own, to test the boxes on: see
+# scripts/test-libvirt.sh. Nothing is installed on the machine that runs it.
+FROM docker.io/library/debian:12@sha256:33fc44453a598baa52b37ff6508fda79efcf6a2accca7c211eb59251ced5c300
+
+RUN apt-get update --quiet \
+ && DEBIAN_FRONTEND=noninteractive apt-get install --yes --quiet --no-install-recommends \
+      ca-certificates dnsmasq-base gcc iproute2 iptables libc6-dev libvirt-clients libvirt-daemon-system \
+      openssh-client ovmf qemu-system-x86 qemu-utils rsync vagrant vagrant-libvirt \
+ && rm -rf /var/lib/apt/lists/*
+
+# In a rootless container libvirt cannot give QEMU a user, a cgroup or a namespace of its own.
+RUN printf '%s\n' 'user = "root"' 'group = "root"' 'security_driver = "none"' 'namespaces = []' \
+      'cgroup_controllers = []' 'remember_owner = 0' >> /etc/libvirt/qemu.conf
+
+# /dev/kvm opens for the group the container was started with. libvirt drops its groups before it
+# starts QEMU, so this keeps them.
+RUN echo 'int setgroups(unsigned long size, const void *list) { (void) size; (void) list; return 0; }' > /tmp/keepgroups.c \
+ && gcc -shared -fPIC -o /usr/local/lib/keepgroups.so /tmp/keepgroups.c \
+ && rm /tmp/keepgroups.c
+
+# Vagrant refuses to start when it finds WSL's kernel, which a container on WSL has too.
+RUN sed -i 's/@_wsl = true/@_wsl = false/' /usr/share/rubygems-integration/all/gems/vagrant-*/lib/vagrant/util/platform.rb
+
+COPY test.sh /usr/local/bin/test-box
+ENTRYPOINT ["test-box"]

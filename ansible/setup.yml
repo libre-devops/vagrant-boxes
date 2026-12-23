@@ -1,0 +1,12 @@
+---
+# Prepares this machine to build boxes. Run it with `just setup`.
+- name: Prepare this machine to build boxes
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: true
+  roles:
+    - role: libre_devops.qemu_host
+      vars:
+        qemu_host_kvm_users: ["{{ lookup('ansible.builtin.env', 'USER') }}"]
+        qemu_host_extra_packages: [git, shellcheck]

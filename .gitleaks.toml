@@ -1,0 +1,8 @@
+title = "vagrant-boxes"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Microsoft's published generic setup key for Windows 11 Pro. It chooses the edition and activates nothing."
+regexes = ['''VK7JG-NPHTM-C97JM-9MPGT-3V66T''']

@@ -1,0 +1,20 @@
+---
+# What every box is built from and tested with, pinned. Renovate bumps the lines marked `renovate:`.
+
+# The golden images. The Linux boxes are a thin layer on this repository's finished disks, built
+# from this commit, so a box carries the same patches, tools and CIS hardening as the images do.
+packer_images:
+  repo: https://github.com/libre-devops/packer-images
+  # renovate: datasource=git-refs depName=https://github.com/libre-devops/packer-images currentValue=main
+  commit: 0fd24d0002d5e39cc269381e01034bc990ed369f
+
+# The Libre DevOps container images. The box test runs the toolbox, rootless, as the vagrant user, and
+# the examples use both.
+container_images:
+  # renovate: datasource=docker depName=ghcr.io/libre-devops/toolbox
+  toolbox: ghcr.io/libre-devops/toolbox:1@sha256:55612163582be2951ed0d84b2fdccfd9db6a3194154c29ff4e0187d4de71d806
+  # renovate: datasource=docker depName=ghcr.io/libre-devops/ansible
+  ansible: ghcr.io/libre-devops/ansible:2.22@sha256:e3f1c087a76c36f153a6a908d94f09ff37082ad7e2c46f18d4d1078f54686ca3
+  # Lints this repository's PowerShell: `just lint-powershell`.
+  # renovate: datasource=docker depName=ghcr.io/libre-devops/powershell
+  powershell: ghcr.io/libre-devops/powershell:7.6@sha256:14acf739d8d2abe0234bdfefafe8ef2c8317a86caa4b8f2c838c101bb2c6b9fe

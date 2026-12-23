@@ -1,0 +1,20 @@
+---
+# The roles that make the boxes and prepare a build machine, and the collections they need, pinned.
+# Renovate bumps them. To work on a role, link a checkout of it: see CONTRIBUTING.md.
+roles:
+  - name: libre_devops.qemu_host
+    version: 1.0.1
+  - name: libre_devops.vagrant_box_linux
+    version: 1.0.0
+  - name: libre_devops.vagrant_box_windows
+    version: 1.0.0
+
+collections:
+  - name: ansible.posix
+    version: 2.2.2
+  - name: ansible.windows
+    version: 3.9.2
+  - name: community.general
+    version: 14.1.0
+  - name: community.windows
+    version: 3.3.0

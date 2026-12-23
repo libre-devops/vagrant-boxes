@@ -1,0 +1,10 @@
+---
+# Makes a Vagrant box of a golden image: everything a box changes in it, and nothing else.
+# scripts/boxes.py renders the role's variables from box.yml. A new exception to the golden image's
+# hardening goes in the README's "What a box changes" table.
+- name: Make a Vagrant box of a golden image
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - role: libre_devops.vagrant_box_linux
