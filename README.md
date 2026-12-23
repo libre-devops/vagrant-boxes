@@ -28,7 +28,7 @@ Vagrant boxes for Hyper-V and libvirt. The Linux boxes are the CIS-hardened gold
 
 Every box is a generation 2 (UEFI) VM with Secure Boot on Hyper-V, 4 GB of memory and 2 processors. A Vagrantfile can change all of them.
 
-You build the boxes yourself. HashiCorp's box registry, HCP Vagrant, closes on 31 December 2026, and this repository does not depend on it.
+You build the boxes yourself. HashiCorp's box registry, HCP Vagrant, closes on 31 December 2026, and this repository does not depend on it: [`docs/publishing.md`](./docs/publishing.md) says how a box is published without it.
 
 ## Contents
 
@@ -71,6 +71,8 @@ Vagrant.configure("2") do |config|
   config.vm.hostname = "web"
 end
 ```
+
+The Windows box has [a guide of its own](./docs/windows-11.md): what you need, building it, using it and keeping it up to date.
 
 [`docs/hyper-v.md`](./docs/hyper-v.md) covers Hyper-V: permissions, switches, disk space and reaching a VM from WSL. [`docs/libvirt.md`](./docs/libvirt.md) covers libvirt and its UEFI firmware.
 
@@ -144,6 +146,7 @@ Each Linux box has podman, set up for the `vagrant` user, and room for the image
 | `just add <box>` | From WSL, adds a box to Vagrant on Windows, with its version. |
 | `just test-hyperv <box>` | From WSL, tests an added box on Hyper-V. |
 | `just catalogue <box> [address]` | Writes the catalogue `vagrant box add` reads: see [`docs/publishing.md`](./docs/publishing.md). |
+| `just release <box>` | Has CI build, test and publish a box. |
 | `just lint`, `just lint-powershell`, `just unit`, `just validate` | The checks CI runs. |
 
 ## Repository layout

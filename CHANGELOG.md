@@ -11,5 +11,7 @@ Notable changes to the boxes and to how they are built. The format follows [Keep
 - `libre-devops/windows-11` 1.0.0, for Hyper-V: Windows 11 Pro from your own installation media, with every update, WinRM and OpenSSH.
 - Examples that run the Libre DevOps toolbox and ansible container images in a box.
 - `just test-libvirt`, which tests a box with Vagrant on libvirt in a container, here and in CI.
+- `just release`, which publishes a box to a GitHub release and its catalogue to GitHub Pages. No box is published yet: see [`docs/publishing.md`](./docs/publishing.md).
+- A guide to [building and using the Windows 11 box](./docs/windows-11.md).
 
 This replaces the 2023 repositories `linux-vagrant-boxes` and `windows-vagrant-boxes`.

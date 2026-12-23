@@ -7,7 +7,7 @@ Notes for coding agents. The README explains what this repository is, and CONTRI
 - Public repository. Nothing from any employer or customer: names, proxies, certificates, internal hosts.
 - No co-author trailers or tool attribution in commits, pull requests or files.
 - British English, no em or en dashes, short docs with no working notes in them.
-- Never publish a Windows box or commit anything from Windows installation media.
+- Never publish a Windows box, set `publish: true` on a box whose name its distribution's trademark policy does not allow, or commit anything from Windows installation media.
 - Ansible lives in the `libre_devops` roles, not in playbooks here. Change the role, release it, raise the pin.
 
 ## Things already learned the hard way

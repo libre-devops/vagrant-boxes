@@ -41,6 +41,7 @@ Release the role, then raise its version in `requirements.yml`. Remove the link 
 1. Raise `version` in the box's `box.yml`: a patch for newer packages, a minor for something added, a major for a change that can break a Vagrantfile.
 2. Change its row in the README, and add an entry to the changelog. `just validate` checks both.
 3. Build and test it, on Hyper-V too: `just add <box>` and `just test-hyperv <box>`, and on libvirt: `just test-libvirt <box>`.
+4. Merge it, then publish it with `just release <box>`, if [its licence and trademarks allow](./docs/publishing.md#which-boxes-are-published).
 
 ## Add a Linux box
 

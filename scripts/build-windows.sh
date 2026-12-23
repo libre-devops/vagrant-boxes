@@ -72,4 +72,7 @@ ANSIBLE_CONFIG="$repo/ansible.cfg" ansible-playbook -i "$workdir/inventory.yml" 
 "${boxes[@]}" metadata "$box" --provider hyperv --folder "$folder/work/box"
 on_host Save-BoxVm.ps1 -Name "$vm" -BoxFolder "$folder_win\\work\\box" -DiskName "$box.vhdx" \
 	-BoxFile "$folder_win\\$box-$version-hyperv-amd64.box"
+# For `just catalogue`, which reads it from where a Linux box has its own.
+mkdir -p -- "$repo/output/$box"
+cp -- "$folder/$box-$version-hyperv-amd64.box.sha256" "$repo/output/$box/"
 echo "Built $folder_win\\$box-$version-hyperv-amd64.box" >&2
